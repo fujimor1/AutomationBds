@@ -1,0 +1,11 @@
+{% from "componentes.html" import icono %}
+<div id="metricas" class="metricas" aria-label="Resumen de estados"{% if fragmento %} hx-swap-oob="true"{% endif %}>
+  {% for estado_resumen, etiqueta in [('pendiente', 'Pendientes'), ('requiere_correccion', 'En corrección'),
+                                      ('aprobado', 'Aprobados'), ('subido', 'Exportados')] %}
+  {% set meta = estados[estado_resumen] %}
+  <a class="panel metrica metrica-{{ meta[2] }}" href="{{ enlace(filtro=estado_resumen) }}">
+    <span class="metrica-icono">{{ icono(meta[1]) }}</span>
+    <span class="metrica-datos"><span>{{ etiqueta }}</span><strong>{{ conteos.get(estado_resumen, 0) }}</strong></span>
+  </a>
+  {% endfor %}
+</div>

@@ -1,0 +1,4 @@
+Aqui van los Excel (no estan en el repositorio porque contienen nombres de personas):
+  BD_Incidentes.xlsx     hoja INCIDENTES, tabla Tabla1
+  BD_Homicidios.xlsx     hoja Homicidios, tabla Registro_Homicidios
+  BD_Detenciones.xlsx    hoja DETENCIONES, tabla Tabla1

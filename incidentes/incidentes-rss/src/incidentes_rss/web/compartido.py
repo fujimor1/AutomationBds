@@ -1,0 +1,141 @@
+import hashlib
+import hmac
+import logging
+import sqlite3
+from contextlib import closing, contextmanager, nullcontext
+from datetime import date, datetime
+from math import ceil
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from fastapi import HTTPException, Request
+from fastapi.templating import Jinja2Templates
+from starlette.datastructures import FormData
+
+from ..infraestructura.configuracion import LIMA
+from ..infraestructura.repositorio_sqlite import RepositorioSQLite, ejecucion_exclusiva
+
+LOG = logging.getLogger(__name__)
+DIRECTORIO = Path(__file__).resolve().parent
+PLANTILLAS = Jinja2Templates(directory=[DIRECTORIO / "plantillas", *(
+    DIRECTORIO / "features" / nombre / "plantillas" for nombre in ("bandeja", "revision", "agente")
+)])
+ESTADOS = {
+    "pendiente": ("Pendiente", "time", "ambar"),
+    "requiere_correccion": ("En corrección", "error-warning", "violeta"),
+    "aprobado": ("Aprobado", "checkbox-circle", "verde"),
+    "subido": ("Exportado", "file-excel-2", "cian"),
+    "descartado": ("Descartado", "close", "neutro"),
+}
+CAMPOS = {
+    "motivo": "Tipo de incidente", "titulo": "Título", "fecha": "Fecha del hecho",
+    "departamento": "Departamento", "provincia": "Provincia", "distrito": "Distrito",
+    "lugar": "Lugar exacto", "ruta_km": "Ruta y kilometraje", "referencia": "Referencia",
+    "coordenadas": "Coordenadas",
+}
+MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+PRECISIONES = {"exacta": "Exacta", "referencia": "De referencia", "administrativa": "Administrativa"}
+
+
+def fecha_breve(valor: str | date) -> str:
+    marca = date.fromisoformat(valor) if isinstance(valor, str) else valor
+    return f"{marca.day:02d} {MESES[marca.month - 1]} {marca.year}"
+
+
+def fecha_hora(valor: str) -> str:
+    marca = datetime.fromisoformat(valor).astimezone(LIMA)
+    return f"{fecha_breve(marca.date())} · {marca:%H:%M}"
+
+
+def enlace_externo(valor: str) -> str:
+    try:
+        url = urlsplit(valor)
+        return valor if url.scheme in ("http", "https") and url.hostname else ""
+    except ValueError:
+        return ""
+
+
+def presentar_valor(valor) -> str:
+    if valor is None or valor == "":
+        return "PENDIENTE"
+    if isinstance(valor, dict):
+        return f"{valor['latitud']:.6f}, {valor['longitud']:.6f}"
+    return str(valor)
+
+
+def render(request: Request, nombre: str, *, seccion: str, status: int = 200, **datos):
+    contexto = {
+        "seccion": seccion, "estados": ESTADOS, "etiquetas_campos": CAMPOS,
+        "fecha_actual": fecha_breve(datetime.now(LIMA).date()),
+        "revisor_web": request.app.state.revisor, "csrf": token_csrf(request),
+        # Con el clasificador propio no hay agente: se ocultan sus accesos.
+        "con_agente": request.app.state.config.modelo != "local",
+        **datos,
+    }
+    respuesta = PLANTILLAS.TemplateResponse(request=request, name=nombre, context=contexto, status_code=status)
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
+
+
+def token_csrf(request: Request) -> str:
+    return hmac.new(request.app.state.clave_csrf, b"revision-web", hashlib.sha256).hexdigest()
+
+
+async def formulario(request: Request) -> FormData:
+    datos = await request.form(max_fields=30)
+    token = datos.get("csrf", "")
+    if not isinstance(token, str) or not hmac.compare_digest(token_csrf(request).encode("ascii"), token.encode("utf-8")):
+        raise HTTPException(403, "La sesión cambió. Recarga la página y vuelve a intentarlo.")
+    return datos
+
+
+def texto(datos: FormData, clave: str) -> str:
+    valor = datos.get(clave, "")
+    return valor.strip() if isinstance(valor, str) else ""
+
+
+def revisor(request: Request, datos: FormData) -> str:
+    nombre = request.app.state.revisor or texto(datos, "revisor")
+    if not nombre or len(nombre) > 100:
+        raise ValueError("Indica un nombre de revisor de hasta 100 caracteres.")
+    return nombre
+
+
+def configuracion(request: Request):
+    return request.app.state.config
+
+
+@contextmanager
+def abrir_repositorio(request: Request, *, escritura: bool = False):
+    base = configuracion(request).base
+    bloqueo = ejecucion_exclusiva(base) if escritura else nullcontext()
+    with bloqueo, closing(sqlite3.connect(base, timeout=5)) as conexion:
+        if not escritura:
+            conexion.execute("BEGIN")
+        yield RepositorioSQLite(conexion, inicializar=False)
+
+
+def cargar_caso(request: Request, repositorio, identificador: str) -> dict:
+    try:
+        caso = repositorio.caso_revision(identificador)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    ventana = configuracion(request).ventana_busqueda
+    if ventana and not ventana.cubre(caso["incidente"].fecha):
+        raise HTTPException(404, "El incidente está fuera de las fechas de este panel.")
+    return caso
+
+
+def es_htmx(request: Request) -> bool:
+    return request.headers.get("HX-Request") == "true" and request.headers.get("HX-History-Restore-Request") != "true"
+
+
+def paginacion(pagina: int, total: int, tamano: int) -> dict:
+    ultima = max(1, ceil(total / tamano))
+    return {"pagina": pagina, "ultima": ultima, "inicio": (pagina - 1) * tamano + 1 if total else 0,
+            "fin": min(pagina * tamano, total), "total": total}
+
+
+PLANTILLAS.env.filters.update(fecha_breve=fecha_breve, fecha_hora=fecha_hora,
+                              enlace_externo=enlace_externo, valor_revision=presentar_valor)
+PLANTILLAS.env.globals.update(precisiones=PRECISIONES)

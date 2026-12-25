@@ -1,0 +1,24 @@
+﻿SISTEMA DE INCIDENTES (ABD)
+
+PRIMERA VEZ EN LA PC NUEVA (Windows 10/11 de 64 bits)
+1. Descomprime toda la carpeta, por ejemplo en C:\ABD_incidentes
+2. Doble clic en INSTALAR.bat y pega el token del API cuando lo pida.
+3. Doble clic en ENCENDER.bat. Se abre el panel en http://127.0.0.1:8000
+
+CADA DIA
+- ENCENDER.bat: consulta el RSS y el API, procesa, espera 5 minutos y repite.
+  La ventana debe quedar abierta. Mientras este abierta la PC no se suspende.
+- APAGAR.bat o cerrar la ventana para apagar.
+- ENCENDER_CON_WINDOWS.bat: para que arranque solo al iniciar sesion.
+
+IMPORTANTE
+- No cierres la sesion de Windows ni apagues la PC. Si es laptop, dejala enchufada
+  y con la tapa abierta.
+- La busqueda termina el 31/12/2026. Para seguir, cambia "hasta" en
+  incidentes-rss\config\automatizacion.toml
+- El API depende de que el equipo con ngrok este encendido.
+- El Excel que se llena es ..\bds\BD_Incidentes.xlsx. Cierralo
+  antes de confirmar un llenado.
+- El token se guarda cifrado solo para tu usuario de Windows en esa PC.
+- No se usa ningun servicio de IA de pago.
+- Datos de lugares: IGN y (c) colaboradores de OpenStreetMap (licencia ODbL).

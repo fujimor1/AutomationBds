@@ -1,0 +1,24 @@
+# Ajustes de homicidios-rss
+bd = "../bds/BD_Homicidios.xlsx"        # aquí se escribe lo aprobado, tras confirmar (con respaldo)
+modelo = "data/modelo_homicidios.joblib"
+base = "data/homicidios.sqlite3"
+puerto = 8101
+
+[rss]
+# El mismo feed de Áncash que usa incidentes. Puedes agregar más (URL XML o id de paquete).
+feeds = []
+bundles = []
+
+[api]
+url = ""        # API de alertas (necesita la variable ALERTAS_API_TOKEN); vacío = no se usa
+
+[ciclo]
+espera_minutos = 5
+
+[busqueda]
+# Desde el día siguiente a la última fila de la BD.
+desde = "2026-12-10"
+hasta = "2026-12-31"
+
+[web]
+origenes = []   # direcciones del front que pueden llamar a la API, p. ej. ["http://localhost:3000"]

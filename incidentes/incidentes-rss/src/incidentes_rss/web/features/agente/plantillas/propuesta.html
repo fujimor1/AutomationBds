@@ -1,0 +1,24 @@
+{% from "componentes.html" import icono %}
+{% if error %}
+<div class="alerta alerta-error" role="status">{{ icono('information') }} {{ error }}</div>
+{% elif propuesta %}
+<article class="resultado-ia propuesta-resultado">
+  {% if propuesta.area == 'sin_patron' %}
+    <h3>Sin un patrón concluyente</h3><p>{{ propuesta.hallazgo }}</p>
+  {% else %}
+    <div class="etiquetas"><span class="etiqueta">{{ areas[propuesta.area] }}</span>
+      <span class="etiqueta">{{ etiquetas_campos[propuesta.campo] }}</span></div>
+    <h3>Hallazgo</h3><p>{{ propuesta.hallazgo }}</p>
+    <h3>Cambio propuesto</h3><p>{{ propuesta.cambio_propuesto }}</p>
+    <h3>Cómo comprobarlo</h3><p>{{ propuesta.prueba_sugerida }}</p>
+  {% endif %}
+  {% if propuesta.ejemplos %}
+    <h3>Revisiones vinculadas</h3>
+    <ul class="referencias">
+    {% for ejemplo in referencias if ejemplo.id in propuesta.ejemplos and (not propuesta.campo or ejemplo.campo == propuesta.campo) %}
+      <li><a class="enlace-texto" href="{{ url_for('ver_incidente', identificador=ejemplo.incidente_id).path }}#cambios">{{ ejemplo.titulo }}</a></li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+</article>
+{% endif %}

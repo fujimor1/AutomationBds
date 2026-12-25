@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incidentes-rss"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["lxml>=5", "scikit-learn>=1.5", "joblib>=1.3"]
+
+[project.optional-dependencies]
+web = ["fastapi>=0.115,<1", "jinja2>=3.1,<4", "python-multipart>=0.0.26,<1", "uvicorn>=0.34,<1"]
+pruebas-web = ["httpx>=0.28,<1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"incidentes_rss.infraestructura" = ["prompts/*.md"]
+"incidentes_rss.web" = ["plantillas/*.html", "estatico/*", "estatico/vendor/*"]
+"incidentes_rss.web.features.bandeja" = ["plantillas/*.html"]
+"incidentes_rss.web.features.revision" = ["plantillas/*.html"]
+"incidentes_rss.web.features.agente" = ["plantillas/*.html"]

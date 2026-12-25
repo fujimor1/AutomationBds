@@ -1,0 +1,893 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-25T00:52:48Z",
+    "timestamp_areas_base": "2026-12-24T23:51:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 1417409526,
+  "lat": -9.0490875,
+  "lon": -78.5869517,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría San Pedro"
+  }
+},
+{
+  "type": "node",
+  "id": 1902545092,
+  "lat": -8.6559499,
+  "lon": -78.2347103,
+  "tags": {
+    "amenity": "police",
+    "name": "Polícia Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 3237937421,
+  "lat": -9.0493046,
+  "lon": -78.5738432,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 3760890513,
+  "lat": -9.2824352,
+  "lon": -77.6459046,
+  "tags": {
+    "amenity": "police",
+    "name": "Policia Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 3907268361,
+  "lat": -8.8183601,
+  "lon": -77.8619776,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Cañon del Pato"
+  }
+},
+{
+  "type": "node",
+  "id": 4119778049,
+  "lat": -9.5294871,
+  "lon": -77.5299154,
+  "tags": {
+    "amenity": "police",
+    "name": "PNP"
+  }
+},
+{
+  "type": "node",
+  "id": 4143758994,
+  "lat": -9.5424557,
+  "lon": -77.5330191,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaríat P.N.P."
+  }
+},
+{
+  "type": "node",
+  "id": 4195323893,
+  "lat": -10.3126699,
+  "lon": -77.6179619,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría de Chasquitambo"
+  }
+},
+{
+  "type": "node",
+  "id": 4199677715,
+  "lat": -10.1547920,
+  "lon": -77.1573894,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría PNP Bolognesi Chiquian"
+  }
+},
+{
+  "type": "node",
+  "id": 4201427628,
+  "lat": -9.5296491,
+  "lon": -77.5299717,
+  "tags": {
+    "amenity": "police",
+    "name": "Policía Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 4215917289,
+  "lat": -9.5298773,
+  "lon": -77.5293454,
+  "tags": {
+    "addr:street": "Mariscal Toribio de Luzuriaga",
+    "amenity": "police",
+    "name": "Policía de turismo y protección del ambiente"
+  }
+},
+{
+  "type": "node",
+  "id": 4243905722,
+  "lat": -9.1407886,
+  "lon": -77.7445945,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría de Yungay",
+    "operator": "Policía Nacional del Perú",
+    "operator:wikidata": "Q6320215"
+  }
+},
+{
+  "type": "node",
+  "id": 4261846389,
+  "lat": -8.9894956,
+  "lon": -77.5488734,
+  "tags": {
+    "amenity": "police",
+    "name": "Puesto de control Huaripampa"
+  }
+},
+{
+  "type": "node",
+  "id": 4333045690,
+  "lat": -9.4942220,
+  "lon": -77.4401409,
+  "tags": {
+    "amenity": "police",
+    "description": "Servicio Nacional de Áreas Naturales Protegidas por el Estado",
+    "name": "Puesto de Control Churup",
+    "operator": "Ministerio del Ambiente"
+  }
+},
+{
+  "type": "node",
+  "id": 4371017757,
+  "lat": -8.8195492,
+  "lon": -77.4614338,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Pomabamba"
+  }
+},
+{
+  "type": "node",
+  "id": 4504343592,
+  "lat": -9.1279448,
+  "lon": -78.5209790,
+  "tags": {
+    "addr:street": "Avenida Pacífico",
+    "amenity": "police",
+    "name": "Comisaría de Buenos Aires",
+    "name:es": "Comisaría de Buenos Aires",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "node",
+  "id": 4540128092,
+  "lat": -8.3009230,
+  "lon": -78.0083513,
+  "tags": {
+    "amenity": "police",
+    "fixme": "exact position"
+  }
+},
+{
+  "type": "node",
+  "id": 4842759311,
+  "lat": -9.0732103,
+  "lon": -78.5997843,
+  "tags": {
+    "addr:street": "Avenida José Pardo",
+    "amenity": "police",
+    "name": "Comisaría Distrital Chimbote",
+    "operator": "Policía Nacional del Perú",
+    "source": "Kaart Ground Survey 2017"
+  }
+},
+{
+  "type": "node",
+  "id": 4941749436,
+  "lat": -9.8014808,
+  "lon": -77.4313037,
+  "tags": {
+    "amenity": "police",
+    "name": "Policía Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 4941761901,
+  "lat": -9.7980242,
+  "lon": -77.4325192,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Distrital PNP Catac"
+  }
+},
+{
+  "type": "node",
+  "id": 4957402424,
+  "lat": -10.1563532,
+  "lon": -77.4721591,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Raquia",
+    "name:es": "Comisaría Raquia"
+  }
+},
+{
+  "type": "node",
+  "id": 4957403422,
+  "lat": -10.1536021,
+  "lon": -77.4384592,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Cajacay",
+    "name:es": "Comisaría Cajacay"
+  }
+},
+{
+  "type": "node",
+  "id": 5078045521,
+  "lat": -9.0207395,
+  "lon": -77.4710841,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Yanama",
+    "name:es": "Comisaría Yanama"
+  }
+},
+{
+  "type": "node",
+  "id": 5078096133,
+  "lat": -9.4742510,
+  "lon": -77.5376560,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Huaraz",
+    "name:es": "Comisaría Huaraz"
+  }
+},
+{
+  "type": "node",
+  "id": 5119985722,
+  "lat": -8.8726704,
+  "lon": -77.8923589,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría de Huaylas"
+  }
+},
+{
+  "type": "node",
+  "id": 5125664423,
+  "lat": -9.1900259,
+  "lon": -77.7141506,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría rural de Mancos"
+  }
+},
+{
+  "type": "node",
+  "id": 5152652128,
+  "lat": -9.8704929,
+  "lon": -77.0171054,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Huanzala"
+  }
+},
+{
+  "type": "node",
+  "id": 5196559824,
+  "lat": -8.8644022,
+  "lon": -77.3584406,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 5235146222,
+  "lat": -9.3478863,
+  "lon": -77.1724605,
+  "tags": {
+    "amenity": "police",
+    "name": "Policía Nacional de carreteras"
+  }
+},
+{
+  "type": "node",
+  "id": 5287702324,
+  "lat": -8.9519675,
+  "lon": -77.8149778,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 5347976226,
+  "lat": -9.5088214,
+  "lon": -77.5338070,
+  "tags": {
+    "amenity": "police",
+    "name": "Serenazgo"
+  }
+},
+{
+  "type": "node",
+  "id": 5368299326,
+  "lat": -9.5253333,
+  "lon": -77.5407411,
+  "tags": {
+    "amenity": "police",
+    "name": "Policía Nacional"
+  }
+},
+{
+  "type": "node",
+  "id": 5404269921,
+  "lat": -9.5239714,
+  "lon": -77.5209961,
+  "tags": {
+    "amenity": "police",
+    "name": "Policía Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 5412980321,
+  "lat": -9.5270521,
+  "lon": -77.5354775,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría San Gerónimo"
+  }
+},
+{
+  "type": "node",
+  "id": 5532146821,
+  "lat": -9.0460850,
+  "lon": -77.8115255,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 5538746122,
+  "lat": -9.0589209,
+  "lon": -77.7942068,
+  "tags": {
+    "amenity": "police",
+    "emergency": "mountain_rescue",
+    "name": "DEPSAM"
+  }
+},
+{
+  "type": "node",
+  "id": 5754522924,
+  "lat": -9.3609926,
+  "lon": -77.0834835,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 5771577253,
+  "lat": -9.3927730,
+  "lon": -77.5740715,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 5786299645,
+  "lat": -9.5171717,
+  "lon": -77.5314024,
+  "tags": {
+    "addr:city": "Independencia",
+    "addr:postcode": "02002",
+    "addr:street": "Jirón Guzman Barron",
+    "amenity": "police",
+    "name": "Serenazgo"
+  }
+},
+{
+  "type": "node",
+  "id": 5962636686,
+  "lat": -9.9010562,
+  "lon": -76.9410819,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6032656585,
+  "lat": -9.5597731,
+  "lon": -77.8902896,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6033216089,
+  "lat": -9.5118583,
+  "lon": -77.9968047,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6157342485,
+  "lat": -9.1516703,
+  "lon": -78.2790889,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6181060687,
+  "lat": -9.1257088,
+  "lon": -78.4973503,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6414434586,
+  "lat": -9.5146340,
+  "lon": -77.5263409,
+  "tags": {
+    "amenity": "police",
+    "name": "Caseta de intervención rápida"
+  }
+},
+{
+  "type": "node",
+  "id": 6611793586,
+  "lat": -9.4621550,
+  "lon": -78.3845812,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 7089624790,
+  "lat": -8.4700283,
+  "lon": -78.0374857,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría de Tauca"
+  }
+},
+{
+  "type": "node",
+  "id": 7123126285,
+  "lat": -9.5168637,
+  "lon": -78.0515936,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 7202346185,
+  "lat": -9.5586758,
+  "lon": -77.6886119,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 7399927985,
+  "lat": -9.5347456,
+  "lon": -77.5239058,
+  "tags": {
+    "amenity": "police",
+    "name": "Policía del Medio Ambiente"
+  }
+},
+{
+  "type": "node",
+  "id": 9499548142,
+  "lat": -9.4325488,
+  "lon": -78.2067420,
+  "tags": {
+    "amenity": "police",
+    "name": "PAR PNP Buenavista Alta",
+    "opening_hours": "24/7",
+    "operator": "Polícia Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 9960240167,
+  "lat": -9.4976422,
+  "lon": -77.4162139,
+  "tags": {
+    "amenity": "police",
+    "name": "Puesto de Control Quilcayhuanca"
+  }
+},
+{
+  "type": "node",
+  "id": 9960780952,
+  "lat": -9.3802928,
+  "lon": -77.4721608,
+  "tags": {
+    "amenity": "police",
+    "name": "Puesto de Control Ishinca"
+  }
+},
+{
+  "type": "node",
+  "id": 12943222398,
+  "lat": -9.0626421,
+  "lon": -77.7906805,
+  "tags": {
+    "amenity": "police",
+    "emergency": "mountain_rescue",
+    "name": "DEPALMON PNP - AN"
+  }
+},
+{
+  "type": "node",
+  "id": 13153411801,
+  "lat": -9.1396503,
+  "lon": -78.1842049,
+  "tags": {
+    "amenity": "police",
+    "name": "Policia Nacional del Perú"
+  }
+},
+{
+  "type": "node",
+  "id": 14110688136,
+  "lat": -9.1169417,
+  "lon": -78.5448795,
+  "tags": {
+    "amenity": "police",
+    "name": "CPNP VILLA MARIA"
+  }
+},
+{
+  "type": "way",
+  "id": 182469320,
+  "center": {
+    "lat": -9.0781286,
+    "lon": -78.5736850
+  },
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Alto Perú"
+  }
+},
+{
+  "type": "way",
+  "id": 373624967,
+  "center": {
+    "lat": -8.5542927,
+    "lon": -77.6314109
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policia nacional del Peru"
+  }
+},
+{
+  "type": "way",
+  "id": 373739488,
+  "center": {
+    "lat": -8.9602941,
+    "lon": -77.3683964
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 402797540,
+  "center": {
+    "lat": -9.1633136,
+    "lon": -77.3665724
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaría de Chacas",
+    "operator": "PNP - Huaraz"
+  }
+},
+{
+  "type": "way",
+  "id": 435018633,
+  "center": {
+    "lat": -9.5240643,
+    "lon": -77.1575586
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaría de San Marcos",
+    "operator": "PNP"
+  }
+},
+{
+  "type": "way",
+  "id": 442099798,
+  "center": {
+    "lat": -9.3488720,
+    "lon": -77.1731463
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policia Nacional de Peru"
+  }
+},
+{
+  "type": "way",
+  "id": 454037766,
+  "center": {
+    "lat": -9.2316046,
+    "lon": -77.6253638
+  },
+  "tags": {
+    "addr:city": "Shilla",
+    "addr:postcode": "02133",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "Comisaría PNP - Puesto de auxilio rápido"
+  }
+},
+{
+  "type": "way",
+  "id": 481313501,
+  "center": {
+    "lat": -10.0689207,
+    "lon": -78.1544306
+  },
+  "tags": {
+    "addr:city": "Huarmey",
+    "addr:street": "Avenida Alberto Reyes",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaría de Huarmey"
+  }
+},
+{
+  "type": "way",
+  "id": 512357915,
+  "center": {
+    "lat": -8.1953652,
+    "lon": -77.8956258
+  },
+  "tags": {
+    "addr:city": "Pampas",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "Comisaría Pampas"
+  }
+},
+{
+  "type": "way",
+  "id": 519362001,
+  "center": {
+    "lat": -9.0736566,
+    "lon": -78.5937424
+  },
+  "tags": {
+    "addr:housenumber": "401",
+    "addr:street": "Jirón Enrique Palacios",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "3",
+    "name": "Policía Nacional del Perú",
+    "note": "Región Policial Ancash",
+    "operator": "División Policial Chimbote",
+    "source": "Kaart Ground Survey 2017"
+  }
+},
+{
+  "type": "way",
+  "id": 519436374,
+  "center": {
+    "lat": -9.1277488,
+    "lon": -78.5213140
+  },
+  "tags": {
+    "addr:city": "Nuevo Chimbote",
+    "addr:street": "Avenida Pacifico",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Al Policia Se Le Respeta",
+    "source": "Reconocimiento terrestre cartográfico realizado por Kaart en 2017"
+  }
+},
+{
+  "type": "way",
+  "id": 520122416,
+  "center": {
+    "lat": -9.0868089,
+    "lon": -78.5751050
+  },
+  "tags": {
+    "addr:street": "Avenida Enrique Meiggs",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "1",
+    "name": "Comisaría PNP La Libertad",
+    "opening_hours": "24/7",
+    "source": "Kaart Ground Survey 2017"
+  }
+},
+{
+  "type": "way",
+  "id": 520130735,
+  "center": {
+    "lat": -9.4755715,
+    "lon": -78.3060682
+  },
+  "tags": {
+    "addr:city": "Casma",
+    "addr:street": "Panamericana Norte",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policía Nacional del Perú",
+    "source": "Reconocimiento terrestre cartográfico realizado por Kaart en 2017"
+  }
+},
+{
+  "type": "way",
+  "id": 611064119,
+  "center": {
+    "lat": -9.5166496,
+    "lon": -77.5319054
+  },
+  "tags": {
+    "addr:city": "Independencia",
+    "addr:postcode": "02002",
+    "addr:street": "Jirón Pablo Patron",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "2",
+    "operator": "Policía Nacional del Perú",
+    "operator:wikidata": "Q6320215",
+    "roof:colour": "#e1a57a",
+    "roof:shape": "gabled"
+  }
+},
+{
+  "type": "way",
+  "id": 1051962861,
+  "center": {
+    "lat": -9.0680527,
+    "lon": -78.5839366
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaría 21 de abril",
+    "name:es": "Comisaría 21 de abril",
+    "operator": "Policía Nacional del Perú",
+    "operator:wikidata": "Q6320215",
+    "operator:wikipedia": "es:Policía Nacional del Perú"
+  }
+},
+{
+  "type": "way",
+  "id": 1075464026,
+  "center": {
+    "lat": -9.5836599,
+    "lon": -77.1777803
+  },
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría Chavín"
+  }
+},
+{
+  "type": "way",
+  "id": 1084319990,
+  "center": {
+    "lat": -9.5310680,
+    "lon": -77.5282506
+  },
+  "tags": {
+    "addr:city": "Huaraz",
+    "addr:housenumber": "755",
+    "addr:postcode": "02001",
+    "addr:street": "28 de Julio",
+    "amenity": "police",
+    "building": "yes",
+    "email": "regpolancash.ceopol@policia.gob.pe",
+    "name": "XII Macro Región Policial Áncash",
+    "operator": "Policía Nacional del Perú",
+    "operator:wikidata": "Q6320215",
+    "short_name": "XII MACREPOL Áncash"
+  }
+},
+{
+  "type": "way",
+  "id": 1135852238,
+  "center": {
+    "lat": -9.9503164,
+    "lon": -78.2224705
+  },
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría PNP Culebras"
+  }
+},
+{
+  "type": "way",
+  "id": 1332445500,
+  "center": {
+    "lat": -9.0589541,
+    "lon": -77.7941149
+  },
+  "tags": {
+    "amenity": "police",
+    "height": "1.5",
+    "material": "brick",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 1408379769,
+  "center": {
+    "lat": -9.0629468,
+    "lon": -77.7905809
+  },
+  "tags": {
+    "amenity": "police",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 1511160251,
+  "center": {
+    "lat": -9.3574976,
+    "lon": -77.5988320
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes"
+  }
+}
+
+  ]
+}

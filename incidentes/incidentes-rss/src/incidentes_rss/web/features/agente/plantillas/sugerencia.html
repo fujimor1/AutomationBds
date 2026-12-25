@@ -1,0 +1,19 @@
+{% from "componentes.html" import icono %}
+{% if error_sugerencia %}<div class="alerta alerta-error" role="alert">{{ icono('error-warning') }} {{ error_sugerencia }}</div>{% endif %}
+{% if propuesta_campo %}
+<div class="resultado-ia">
+  <div class="titulo-con-icono">{{ icono('sparkling-2') }}<strong>{{ 'Propuesta del agente' if propuesta_campo.estado == 'correccion' else 'Evidencia insuficiente' }}</strong></div>
+  {% if propuesta_campo.estado == 'correccion' %}
+  <p class="valor-sugerido">{{ propuesta_campo.valor_sugerido|valor_revision }}</p>
+  {% endif %}
+  <p>{{ propuesta_campo.motivo }}</p>
+  {% if propuesta_campo.evidencia %}
+  <blockquote>{{ propuesta_campo.evidencia }}</blockquote>
+  {% if propuesta_campo.enlace|enlace_externo %}
+  <a class="enlace-texto" href="{{ propuesta_campo.enlace|enlace_externo }}" target="_blank" rel="noopener noreferrer">Consultar la fuente {{ icono('external-link') }}</a>
+  {% endif %}
+  <button class="boton boton-mini boton-agente accion-propuesta" type="button"
+          data-propuesta='{{ propuesta_campo|tojson }}'>Usar propuesta en el formulario</button>
+  {% endif %}
+</div>
+{% endif %}

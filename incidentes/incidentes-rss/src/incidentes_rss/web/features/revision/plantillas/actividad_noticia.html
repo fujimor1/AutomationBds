@@ -1,0 +1,25 @@
+{% macro actividad(lista) %}
+  {% for evento in lista %}
+  <article class="evento">
+    <div class="evento-cabecera"><strong>{{ evento.evento }}</strong>
+      <time datetime="{{ evento.fecha }}">{{ evento.fecha|fecha_hora }}</time>
+    </div>
+    {% if evento.ciclo %}<small>Ciclo iniciado <time datetime="{{ evento.ciclo }}">{{ evento.ciclo|fecha_hora }}</time></small>{% endif %}
+    {% if evento.titulo_fuente %}<p>{{ evento.fuente ~ ' · ' if evento.fuente else '' }}{{ evento.titulo_fuente }}</p>{% endif %}
+    {% if evento.detalle %}<p>{{ evento.detalle }}</p>{% endif %}
+    {% for campo, cambio in evento.cambios.items() %}
+      <div class="cambio">
+        <strong>{{ etiquetas_campos[campo] }}</strong>
+        <div>Antes: {{ cambio.antes|valor_revision }}{% if cambio.antes is mapping %} ({{ cambio.antes.precision }} · {{ cambio.antes.fuente }}){% endif %}</div>
+        <div>Ahora: {{ cambio.despues|valor_revision }}{% if cambio.despues is mapping %} ({{ cambio.despues.precision }} · {{ cambio.despues.fuente }}){% endif %}</div>
+      </div>
+    {% endfor %}
+  </article>
+  {% endfor %}
+{% endmacro %}
+{{ actividad(eventos[:8]) }}
+{% if eventos|length > 8 %}
+<details><summary>Ver actividad anterior ({{ eventos|length - 8 }})</summary>
+  {{ actividad(eventos[8:]) }}
+</details>
+{% endif %}

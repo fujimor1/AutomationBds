@@ -1,0 +1,20 @@
+# Datos con nombres de personas, secretos y archivos generados: nunca se suben
+*.xlsx
+*.sqlite3*
+*.joblib
+*.dat
+*.log
+logs/
+salida/
+data/respaldos_excel/
+data/entrenamiento/
+__pycache__/
+*.egg-info/
+.venv*/
+.env*
+incidentes/python/
+incidentes/paquetes/
+homicidios-rss/data/*.json
+incidentes/incidentes-rss/data/publicaciones_web.csv
+incidentes/incidentes-rss/data/enlaces_web.txt
+incidentes/incidentes-rss/data/incidentes.lock

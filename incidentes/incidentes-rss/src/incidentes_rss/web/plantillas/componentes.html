@@ -1,0 +1,37 @@
+{% macro icono(nombre) -%}
+<i class="ri ri-{{ nombre }}-line" aria-hidden="true"></i>
+{%- endmacro %}
+
+{% macro insignia(estado, estados) -%}
+{%- set datos = estados.get(estado, estados['pendiente']) -%}
+<span class="estado estado-{{ datos[2] }}"><span class="punto"></span>{{ datos[0] }}</span>
+{%- endmacro %}
+
+{% macro vacio(simbolo, titulo, texto) -%}
+<div class="vacio">
+  <span class="vacio-icono">{{ icono(simbolo) }}</span>
+  <strong>{{ titulo }}</strong>
+  <p>{{ texto }}</p>
+</div>
+{%- endmacro %}
+
+{% macro controles_paginas(paginas, enlace) -%}
+<div class="paginacion">
+  <span>{% if paginas.total %}{{ paginas.inicio }}–{{ paginas.fin }} de {{ paginas.total }}{% else %}0 resultados{% endif %}</span>
+  {% if paginas.ultima > 1 %}
+  <nav aria-label="Páginas de resultados">
+    {% if paginas.pagina > 1 %}<a class="boton boton-mini" href="{{ enlace(numero=paginas.pagina - 1) }}">Anterior</a>{% endif %}
+    <span>Página {{ paginas.pagina }} de {{ paginas.ultima }}</span>
+    {% if paginas.pagina < paginas.ultima %}<a class="boton boton-mini" href="{{ enlace(numero=paginas.pagina + 1) }}">Siguiente</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro nombre_revisor(revisor_web, valor='') -%}
+{% if not revisor_web %}
+<label class="control"><span>Revisor</span>
+  <input name="revisor" placeholder="Tu nombre" maxlength="100" required data-revisor autocomplete="name" value="{{ valor }}">
+</label>
+{% endif %}
+{%- endmacro %}

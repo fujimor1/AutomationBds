@@ -1,0 +1,47 @@
+﻿tipo,nombre,ubigeo,latitud,longitud,precision,fuente
+depincri,DEPINCRI Huaraz,020101,-9.530785,-77.52033,calle (no el número): Jr. San Martín 754 (directorio de terceros),https://pe.worldorgs.com/catalogar/huaraz/oficina
+comisaria,Familia Huaraz,020101,-9.528939,-77.524421,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Huaraz,020101,-9.529884,-77.525743,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,San Gerónimo,020101,-9.527052,-77.535477,punto de la comisaría,https://www.openstreetmap.org/node/5412980321
+comisaria,Tarica,020112,-9.392472,-77.573818,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Aija,020201,-9.783193,-77.608641,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Llamellín,020301,-9.099009,-77.016828,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Bolognesi Chiquian,020501,-10.154792,-77.157389,punto de la comisaría,https://www.openstreetmap.org/node/4199677715
+comisaria,Cajacay,020505,-10.153602,-77.438459,punto de la comisaría,https://www.openstreetmap.org/node/4957403422
+comisaria,Chasquitambo,020507,-10.31267,-77.617962,punto de la comisaría,https://www.openstreetmap.org/node/4195323893
+comisaria,Casma,020801,-9.473283,-78.307334,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Yautan,020804,-9.511824,-77.996872,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Corongo,020901,-8.56929,-77.900221,plaza de armas,https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Huari,021001,-9.348098,-77.171958,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Chavín,021004,-9.58366,-77.17778,punto de la comisaría,https://www.openstreetmap.org/way/1075464026
+comisaria,San Marcos,021014,-9.524064,-77.157559,punto de la comisaría,https://www.openstreetmap.org/way/435018633
+comisaria,Huarmey,021101,-10.068921,-78.154431,punto de la comisaría,https://www.openstreetmap.org/way/481313501
+comisaria,Caraz,021201,-9.045969,-77.813735,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Cañón del Pato,021202,-8.81836,-77.861978,punto de la comisaría,https://www.openstreetmap.org/node/3907268361
+comisaria,Huallanca Churcos,021202,-8.819422,-77.862968,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Huanzala,021202,-8.81836,-77.861978,única sede del distrito en OSM,https://www.openstreetmap.org/node/3907268361
+comisaria,Huaylas,021204,-8.87267,-77.892359,punto de la comisaría,https://www.openstreetmap.org/node/5119985722
+comisaria,Rajan,021408,-10.38758,-77.218711,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Conchucos,021503,-8.268583,-77.852334,plaza de armas,https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Pampas,021509,-8.195365,-77.895626,punto de la comisaría,https://www.openstreetmap.org/way/512357915
+comisaria,Tauca,021511,-8.470028,-78.037486,punto de la comisaría,https://www.openstreetmap.org/node/7089624790
+comisaria,Pomabamba,021601,-8.819549,-77.461434,punto de la comisaría,https://www.openstreetmap.org/node/4371017757
+comisaria,Recuay,021701,-9.72358,-77.454577,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Catac,021702,-9.798024,-77.432519,punto de la comisaría,https://www.openstreetmap.org/node/4941761901
+comisaria,Marca,021706,-10.156353,-77.472159,única sede del distrito en OSM,https://www.openstreetmap.org/node/4957402424
+comisaria,21 de Abril,021801,-9.068053,-78.583937,punto de la comisaría,https://www.openstreetmap.org/way/1051962861
+comisaria,Alto Perú,021801,-9.078129,-78.573685,punto de la comisaría,https://www.openstreetmap.org/way/182469320
+comisaria,Chimbote,021801,-9.07321,-78.599784,punto de la comisaría,https://www.openstreetmap.org/node/4842759311
+depincri,DEPINCRI Chimbote,021801,-9.074542,-78.58833,calle (no el número): Jr. Ladislao Espinar 120,https://www.munisanta.gob.pe/chimbote/TRANSPARENCIA/2025/COPROSEC/DIRECTORIOAUTORIDADESCOPROSECJUNIO.pdf
+comisaria,Familia Chimbote,021801,-9.086771,-78.572396,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,La Libertad,021801,-9.086809,-78.575105,punto de la comisaría,https://www.openstreetmap.org/way/520122416
+comisaria,San Pedro,021801,-9.049088,-78.586952,punto de la comisaría,https://www.openstreetmap.org/node/1417409526
+comisaria,Moro,021805,-9.139255,-78.183283,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Nepeña,021806,-9.145383,-78.276184,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Santa,021808,-8.98753,-78.612935,calle (no el número),https://cdn.www.gob.pe/uploads/document/file/7917029/6664107-prontuario-telefonico-de-las-comisarias-de-la-regpol-ancash.pdf
+comisaria,Buenos Aires,021809,-9.127945,-78.520979,punto de la comisaría,https://www.openstreetmap.org/node/4504343592
+comisaria,Villa María,021809,-9.116942,-78.544879,punto de la comisaría,https://www.openstreetmap.org/node/14110688136
+comisaria,Sihuas,021901,-8.554293,-77.631411,única sede del distrito en OSM,https://www.openstreetmap.org/way/373624967
+comisaria,Yungay,022001,-9.140789,-77.744595,punto de la comisaría,https://www.openstreetmap.org/node/4243905722
+comisaria,Mancos,022003,-9.190026,-77.714151,punto de la comisaría,https://www.openstreetmap.org/node/5125664423
+comisaria,Yanama,022008,-9.020739,-77.471084,punto de la comisaría,https://www.openstreetmap.org/node/5078045521

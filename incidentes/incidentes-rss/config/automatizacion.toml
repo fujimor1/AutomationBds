@@ -1,0 +1,71 @@
+[rss]
+# URLs XML de RSS.app o identificadores de paquetes de su API.
+feeds = []
+bundles = []
+# Dominios habilitados para intentar recuperar el texto original.
+dominios_original = [
+    "rpp.pe", "www.rpp.pe", "huaraznoticias.com", "radiorsd.pe", "www.radiorsd.pe",
+    "ancashnoticias.com", "ancashaldia.com", "diariodechimbote.com", "chimbotenlinea.com",
+    "www.chimbotenlinea.com", "noticias1160.com", "luminanoticias.pe",
+    "soltvperu.com", "elcomercio.pe", "larepublica.pe", "diariocorreo.pe",
+    "andina.pe", "www.gob.pe",
+]
+
+[api]
+# Segunda fuente. El token va en la variable de entorno ALERTAS_API_TOKEN.
+url = ""
+
+[ciclo]
+# Pausa entre el fin de un ciclo y el inicio del siguiente (modo --continuo).
+espera_minutos = 5
+
+[seguimiento]
+# Búsqueda web en pausa mientras se replantea. "" la desactiva.
+modelo = ""
+
+[busqueda]
+# Fechas inclusivas en la hora local de Lima.
+desde = "2026-11-26"
+hasta = "2026-12-31"
+
+[modelo]
+# "local": clasificador propio entrenado en este equipo, sin servicios de IA.
+nombre = "local"
+# Solo se envía a modelos con razonamiento.
+esfuerzo = "low"
+
+[cobertura]
+# El prefijo de 2, 4 o 6 dígitos representa departamento, provincia o distrito.
+ubigeos = ["02"]
+
+[archivos]
+modelo = "../data/modelo_accidentes.joblib"
+base = "../data/incidentes.sqlite3"
+ubigeo = "../data/ubigeo.csv"
+referencias = "../data/referencias.csv"
+# Se genera con herramientas/descargar_lugares.py
+lugares = "../data/lugares_ancash.csv"
+excel = "../../../bds/BD_Incidentes.xlsx"
+hoja = "INCIDENTES"
+tabla = "Tabla1"
+
+[fechas]
+usar_publicacion_si_falta_fecha_del_hecho = true
+
+[geocodificacion]
+consultar_ign = true
+# Cuando hay varios puntos posibles, el modelo de [modelo] elige uno según la noticia.
+selector_modelo = false
+# OpenStreetMap: leer antes https://operations.osmfoundation.org/policies/nominatim/
+# El servidor público limita el uso y no recomienda consultas periódicas.
+consultar_osm = false
+url_nominatim = "https://nominatim.openstreetmap.org/search"
+url_overpass = "https://overpass-api.de/api/interpreter"
+intervalo_osm = 15
+
+[llenado]
+# Completar cuando se confirmen los días de llenado y la hora de Lima (HH:MM).
+dias = []
+hora = ""
+# Dejar vacío hasta recibir autorización expresa para una fecha específica.
+fecha_autorizada = ""

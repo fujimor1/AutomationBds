@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "componentes.html" import icono, vacio %}
+{% block titulo %}Agente IA · ABD{% endblock %}
+{% block ruta %}Agente IA{% endblock %}
+{% block contenido %}
+<header class="cabecera-seccion">
+  <span class="icono-seccion icono-violeta">{{ icono('sparkling-2') }}</span>
+  <h1>Agente de revisión</h1>
+  <p>Revisa patrones en las correcciones confirmadas y evalúa propuestas para mejorar la automatización.</p>
+</header>
+<div class="cuadricula-detalle">
+  <section class="panel panel-detalle" aria-labelledby="propuesta-titulo">
+    <header class="encabezado-panel"><div><h2 id="propuesta-titulo">Propuestas de mejora</h2></div></header>
+    <div class="agente-contenido">
+      <form method="post" action="{{ url_for('propuesta_mejora').path }}"
+            hx-post="{{ url_for('propuesta_mejora').path }}" hx-target="#propuesta-resultado"
+            hx-indicator="#carga-propuesta" hx-disabled-elt="find button" class="consulta-ia">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="boton boton-primario" type="submit" {% if not total %}disabled{% endif %}>
+          {{ icono('sparkling-2') }} Analizar correcciones
+        </button>
+        <span id="carga-propuesta" class="indicador-carga" role="status">Analizando el historial…</span>
+      </form>
+      <div id="propuesta-resultado" aria-live="polite">
+        {% if propuesta or error %}{% include "propuesta.html" %}
+        {% elif not total %}
+          {{ vacio('sparkling-2', 'Aún no hay correcciones confirmadas', 'Cuando confirmes una corrección desde un incidente, el agente podrá usarla como referencia.') }}
+        {% else %}
+          {{ vacio('file-list-3', 'Listo para analizar el historial', 'El análisis puede sugerir un cambio y una prueba para comprobarlo antes de aplicarlo.') }}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  <aside class="panel panel-lateral">
+    <div class="titulo-con-icono">{{ icono('history') }}<h2>Ejemplos recientes</h2></div>
+    <p>{{ total }} {{ 'corrección disponible' if total == 1 else 'correcciones disponibles' }} para el análisis.</p>
+    {% for ejemplo in ejemplos %}
+    <article class="ejemplo">
+      <a class="enlace-titulo" href="{{ url_for('ver_incidente', identificador=ejemplo.incidente_id).path }}#cambios">{{ ejemplo.titulo }}</a>
+      <p>{{ etiquetas_campos[ejemplo.campo] }} · {{ ejemplo.cambio.motivo }}</p>
+    </article>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

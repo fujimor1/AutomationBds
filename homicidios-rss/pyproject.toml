@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homicidios-rss"
+version = "0.1.0"
+description = "Clasificador local de homicidios a partir de noticias (RSS.app y medios web)."
+requires-python = ">=3.11"
+dependencies = ["lxml>=5", "scikit-learn>=1.5", "joblib>=1.3", "openpyxl>=3.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false

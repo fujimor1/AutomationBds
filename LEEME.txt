@@ -1,0 +1,24 @@
+AutomatizacionBDs
+
+bds\              Los Excel donde escriben las automatizaciones. Cierralos antes de llenar.
+comun\            Parte compartida por homicidios y detenciones (RSS, panel, API, escritura en Excel).
+incidentes\       Accidentes e incidentes. Primero INSTALAR.bat, luego ENCENDER.bat  (panel: puerto 8000)
+homicidios-rss\   ENCENDER.bat  ->  http://127.0.0.1:8101
+detenciones-rss\  ENCENDER.bat  ->  http://127.0.0.1:8102
+
+Homicidios y detenciones usan el Python instalado en esta PC.
+
+COMO FUNCIONAN HOMICIDIOS Y DETENCIONES
+1. ENCENDER.bat: revisa el RSS cada 5 minutos y abre el panel (deja la ventana abierta).
+2. En el panel abre cada caso, corrige lo que haga falta y aprueba o rechaza.
+3. "Llenar la BD": escribe los aprobados en el Excel. Antes guarda un respaldo en data\respaldos_excel.
+Nada se escribe en el Excel sin esa confirmacion.
+
+API PARA EL FRONT (mismo formato en 8101 y 8102)
+GET  /api/resumen      GET /api/campos      GET /api/casos?estado=por_revisar      GET /api/casos/{id}
+POST /api/casos/{id}   {"datos": {...}, "estado": "aprobado" | "rechazado" | "por_revisar"}
+GET  /api/llenado      POST /api/llenado    {"huella": "...", "revisor": "..."}
+POST /api/consultar
+Los POST van con Content-Type: application/json.
+Si el front corre en otra direccion, agregala en config\config.toml -> [web] origenes.
+La API solo responde en esta misma PC.
