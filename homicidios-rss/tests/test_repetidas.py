@@ -5,8 +5,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # comun/
 
 from comun.alimentar import alimentar, contrastes, devolver  # noqa: E402
-from homicidios_rss.adaptador import VARIAS, Homicidios  # noqa: E402
-from homicidios_rss.aplicacion.duplicados import mismo_hecho, posible_repetida  # noqa: E402
+from homicidios_rss.adaptador import Homicidios  # noqa: E402
+from homicidios_rss.dominio.repetidas import mismo_hecho, posible_repetida  # noqa: E402
+from homicidios_rss.dominio.victimas import habla_de_varias  # noqa: E402
 
 D = "Desconocido"
 
@@ -49,7 +50,7 @@ class RepetidasTests(unittest.TestCase):
     def test_varias_victimas(self):
         for texto, esperado in (("asesinan a dos hombres en chimbote", True), ("doble homicidio en santa", True), ("dejan tres muertos", True),
                                 ("asesinan a un hombre de dos balazos", False)):
-            self.assertEqual(esperado, bool(VARIAS.search(texto)), texto)
+            self.assertEqual(esperado, habla_de_varias(texto), texto)
 
 
 if __name__ == "__main__":

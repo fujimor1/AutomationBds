@@ -1,0 +1,16 @@
+"""Lo que los casos de uso necesitan de fuera. La infraestructura lo cumple; las pruebas pueden usar dobles."""
+from typing import Protocol
+
+
+class Clasificador(Protocol):
+    def clasificar(self, titulo: str, descripcion: str = "") -> dict: ...
+
+
+class Geocodificador(Protocol):
+    def buscar(self, lugar: str, distrito: str, provincia: str) -> tuple[float | None, float | None, str]: ...
+
+
+class PaginaOriginal(Protocol):
+    def texto(self, enlace: str) -> str:
+        """El texto de la noticia en su medio, o "" si no se pudo leer."""
+        ...

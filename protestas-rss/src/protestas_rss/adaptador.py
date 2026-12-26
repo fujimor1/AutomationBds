@@ -3,6 +3,7 @@ dominio/ tiene las reglas, aplicacion/ los casos de uso e infraestructura/ el mo
 from pathlib import Path
 
 from comun.fuentes import enlace_canonico, fecha_publicacion
+from comun.pagina_web import PaginaOriginal
 
 from .aplicacion import completar_caso, revisar_caso
 from .aplicacion.procesar_publicacion import ProcesarPublicacion
@@ -11,7 +12,6 @@ from .dominio.titulos import palabras
 from .infraestructura import bd as registro
 from .infraestructura.clasificador import Clasificador
 from .infraestructura.fila_excel import TABLA, FilaExcel
-from .infraestructura.pagina_original import PaginaOriginal
 from .infraestructura.ubicar import Ubicador
 
 
@@ -36,7 +36,7 @@ class Protestas:
 
     def __init__(self, raiz: Path, cfg: dict, *, sin_internet=False):
         self.raiz, self.cfg, self.hoja = raiz, cfg, cfg["hoja"]
-        self.original = PaginaOriginal(sin_internet=sin_internet)
+        self.original = PaginaOriginal(4000, sin_internet=sin_internet)
         self.clasificador = self._procesar = self._fila = None
         self.enlaces_bd, self.hechos_bd, self._leida = set(), [], None
 

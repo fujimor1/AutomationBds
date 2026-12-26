@@ -9,39 +9,15 @@ import csv
 import re
 from pathlib import Path
 
-from ..dominio.frases import NOMBRE, extraer, recortar
+from ..dominio.frases import extraer
 from ..dominio.lugares import PENDIENTE, Lugares, clave, limpiar
 from ..dominio.normalizar import legible
+from ..dominio.unidades import tipo_unidad, unidad_de
 from .calles import Calles
 
 ANCASH = "02"
-UNIDAD = re.compile(
-    r"\b(?i:(depincri|divincri|areincri|dirincri|divopus|gorex|dirmeamb|areandro|comisar[ií]a|terna|serenazgo|"
-    r"pnp|polic[ií]a(?: nacional(?: del per[uú])?)?))\b"
-    rf"(?: (?i:pnp|sectorial))?(?: (?i:de|del))?(?: (?i:la|el))?(?: ({NOMBRE}))?")
-LLEVADOS = r"(?i)\b(trasladad|conducid|llevad|puest[oa]s? a disposici)\w*"
-# A dónde se lleva a un detenido; PNP o "policía" a secas solo si no hay nada más preciso.
-SEDES = ("depincri", "divincri", "areincri", "dirincri", "comisaria")
 # Palabras que describen el sitio y que el catálogo no guarda en el nombre.
 PREFIJO = r"(?i)^(sector|caser[ií]o|centro poblado|barrio|urbanizaci[oó]n|urb\.|anexo|asentamiento humano|paraje)\s+((de|del)\s+)?"
-
-
-def tipo_unidad(texto: str) -> str:
-    hallada = re.search(r"depincri|divincri|areincri|dirincri|divopus|gorex|dirmeamb|areandro|comisaria|terna|serenazgo|pnp|policia",
-                        clave(texto))
-    return ("pnp" if hallada.group() == "policia" else hallada.group()) if hallada else ""
-
-
-def unidad_de(texto: str) -> tuple[str, str, str]:
-    """(tipo, lugar que la acompaña, como está escrito) de la unidad a la que fueron llevados."""
-    t = legible(texto)
-    halladas = []
-    for m in UNIDAD.finditer(t):
-        tipo, nombre = tipo_unidad(m.group(1)), recortar(m.group(2) or "")
-        llevados = re.search(LLEVADOS, t[max(0, m.start() - 70):m.start()])
-        rango = 0 if llevados else 1 if tipo in SEDES else 3 if tipo == "pnp" else 2
-        halladas.append((rango, not nombre, m.start(), tipo, nombre, f"{m.group(1)} {nombre}".strip()))
-    return min(halladas)[3:] if halladas else ("", "", "")
 
 
 def _punto_comun(puntos):

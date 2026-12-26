@@ -2,7 +2,7 @@
 import datetime as dt
 import re
 
-from ..dominio.extraccion import sin_tildes
+from .extraccion import sin_tildes
 
 
 def _tokens(nombre):
@@ -70,7 +70,7 @@ def _norm(v):
 
 def fusionar(principal, duplicado, enlace_dup):
     """Completa 'principal' con lo que sepa el duplicado y anota los conflictos. Devuelve la lista de cambios."""
-    from ..dominio.extraccion import grupo_etario, horario
+    from .extraccion import grupo_etario, horario
     cambios, d = [], principal
     d.setdefault("fuentes", []).append(enlace_dup)
     d.setdefault("conflictos", [])

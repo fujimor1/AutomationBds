@@ -7,8 +7,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # donde está comun/
 
 from comun.fuentes import Publicacion  # noqa: E402
+from comun.pagina_web import PaginaOriginal  # noqa: E402
 from protestas_rss.aplicacion.procesar_publicacion import ProcesarPublicacion  # noqa: E402
-from protestas_rss.infraestructura.pagina_original import PaginaOriginal  # noqa: E402
 
 NOTICIA = Publicacion("https://medio.pe/a", "Docentes hacen plantón en Huaraz", "", "2026-12-20", "Medio")
 
@@ -64,7 +64,7 @@ class ProcesarTests(unittest.TestCase):
 
     def test_si_el_medio_falla_se_sigue_con_el_rss(self):
         with patch("comun.pagina_web.descargar", side_effect=OSError("caído")):
-            self.assertEqual("", PaginaOriginal().texto(NOTICIA.enlace))
+            self.assertEqual("", PaginaOriginal(4000).texto(NOTICIA.enlace))
 
 
 if __name__ == "__main__":

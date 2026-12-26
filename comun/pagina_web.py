@@ -1,4 +1,5 @@
 """Descarga el texto de una noticia en un medio web (solo lectura, sin cuentas ni pagos)."""
+import logging
 import re
 import urllib.request
 from dataclasses import dataclass
@@ -6,6 +7,7 @@ from urllib.parse import urlparse
 
 from lxml import html as lhtml
 
+LOG = logging.getLogger(__name__)
 AGENTE = "Mozilla/5.0 (compatible; AutomatizacionBDs/1.0; uso interno de investigacion)"
 LIMITE_BYTES = 800_000
 REDES = re.compile(r"(^|\.)(facebook|instagram|tiktok|x|twitter)\.com$|(^|\.)fb\.watch$")
@@ -62,3 +64,19 @@ def descargar(enlace: str, *, espera: float = 15) -> Pagina:
         cabecera = respuesta.headers.get("Content-Type")
     titulo, texto = extraer(_decodificar(crudo, cabecera))
     return Pagina(enlace, titulo, texto)
+
+
+class PaginaOriginal:
+    """El texto completo de la noticia, cuando el medio lo permite. Si falla, se sigue con lo que trae el RSS."""
+
+    def __init__(self, maximo: int, *, sin_internet=False):
+        self.maximo, self.sin_internet = maximo, sin_internet
+
+    def texto(self, enlace: str) -> str:
+        if self.sin_internet or es_red_social(enlace):
+            return ""
+        try:
+            return descargar(enlace).texto[:self.maximo]
+        except Exception as error:
+            LOG.info("No se pudo leer la página original %s: %s", enlace, error)
+            return ""

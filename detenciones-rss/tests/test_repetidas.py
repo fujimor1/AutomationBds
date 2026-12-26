@@ -5,7 +5,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # comun/
 
 from comun.alimentar import alimentar, contrastes  # noqa: E402
-from detenciones_rss.adaptador import PENDIENTE, Detenciones  # noqa: E402
+from detenciones_rss.adaptador import Detenciones  # noqa: E402
+from detenciones_rss.dominio.delitos import PENDIENTE  # noqa: E402
 
 
 class RepetidasTests(unittest.TestCase):

@@ -10,7 +10,6 @@ MODULOS = {"incidentes": RAIZ / "incidentes" / "incidentes-rss" / "src" / "incid
 TECNICO = {"sqlite3", "openpyxl", "lxml", "sklearn", "joblib", "urllib.request", "comun.almacen", "comun.excel_tabla",
            "comun.fuentes", "comun.pagina_web", "comun.panel", "comun.servicio"}
 PROHIBIDO = {"dominio": ("aplicacion", "infraestructura", "adaptador"), "aplicacion": ("infraestructura", "adaptador")}
-COMPLETOS = ("incidentes", "protestas")   # ya tienen las tres capas
 
 
 def importados(archivo: Path, paquete: Path):
@@ -47,7 +46,7 @@ class ArquitecturaTests(unittest.TestCase):
                 self.revisar(paquete, ".", {p.name for p in MODULOS.values()} - {paquete.name} | {"front"})
 
     def test_tienen_las_tres_capas(self):
-        for modulo in COMPLETOS:
+        for modulo in MODULOS:
             for parte in ("dominio", "aplicacion/puertos.py", "infraestructura"):
                 self.assertTrue((MODULOS[modulo] / parte).exists(), f"{modulo}: falta {parte}")
 
