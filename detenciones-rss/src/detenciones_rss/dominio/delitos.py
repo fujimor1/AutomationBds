@@ -1,7 +1,7 @@
 """Lleva las muchas formas de escribir la columna DELITO a un conjunto fijo de categorías."""
 import re
 
-from .normalizar import sin_tildes
+from comun.dominio.normalizar import sin_tildes
 
 OTRO = "OTRO"
 PENDIENTE = "PENDIENTE"

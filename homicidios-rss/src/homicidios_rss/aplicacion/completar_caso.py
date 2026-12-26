@@ -1,4 +1,4 @@
-"""Qué puede aportar otra fuente del mismo hecho (lo usa comun/alimentar.py)."""
+"""Qué puede aportar otra fuente del mismo hecho (lo usa comun/dominio/alimentar.py)."""
 from ..dominio import repetidas
 
 BLOQUES = {"fecha": ("fecha", "nota_fecha"), "nombre_com": ("nombre_com", "nombre", "apellido"), "sexo": ("sexo",),

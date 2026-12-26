@@ -1,4 +1,4 @@
-"""Lee BD_Homicidios. La escritura la hace comun/excel_tabla.py."""
+"""Lee BD_Homicidios. La escritura la hace comun/infraestructura/excel_tabla.py."""
 import datetime as dt
 
 import openpyxl

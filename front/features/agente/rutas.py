@@ -9,7 +9,8 @@ from incidentes_rss.aplicacion.puertos import ErrorServicio, ErrorTemporal
 from incidentes_rss.aplicacion.revision_manual import CAMPOS, datos_revision, sugerir_correccion
 from incidentes_rss.infraestructura.agente_revision_openai import AgenteRevisionOpenAI
 from incidentes_rss.infraestructura.repositorio_sqlite import EjecucionActiva
-from ...compartido import LOG, abrir_repositorio, cargar_caso, configuracion, es_htmx, formulario, render, texto
+from ...compartido import LOG, configuracion, es_htmx, formulario, render, texto
+from ...incidentes import abrir_repositorio, cargar_caso
 
 router = APIRouter()
 Formulario = Annotated[FormData, Depends(formulario)]

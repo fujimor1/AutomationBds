@@ -1,7 +1,7 @@
 # Cómo estaba estructurado antes
 
 Estado del proyecto antes de separar homicidios, detenciones y protestas por capas (25 y 26 de diciembre de 2026).
-Funcionaba bien; se guarda como referencia y para poder volver. Está completo en el commit `fdb9c8c`,
+Funcionaba bien; se guarda como referencia y para poder volver. Está completo en el commit `1483691`,
 en la rama `arquitectura-modulos`.
 
 ## Vista general
@@ -65,24 +65,25 @@ Otros traslados:
 - Detenciones: `unidad_de` pasó de `infraestructura/ubicar.py` a `dominio/unidades.py`.
 - Protestas: los motivos pasaron a `dominio/motivos.py`, y el título y las palabras a `dominio/titulos.py`.
 
-**No cambiaron** las reglas, la configuración, las bases SQLite, los Excel, los comandos ni los `ENCENDER.bat`.
-Incidentes y el front tampoco se tocaron.
+Después, `comun/` se ordenó en `dominio/`, `aplicacion/` e `infraestructura/`, con los mismos nombres de archivo, y se
+unificaron los repetidos (`normalizar.py`, `lugares.py`, `texto.py`). Ver `ARQUITECTURA.md`.
+
+**No cambiaron** las reglas, la configuración, los Excel ni los `ENCENDER.bat`. A las bases SQLite de `comun/` se les
+agregó una tabla y dos columnas, que el código anterior ignora.
 
 ## Cómo volver
 
 Primero cierra las ventanas encendidas y guarda en un commit lo que esté pendiente: estos comandos reemplazan el código.
 No tocan las bases, los modelos ni los Excel, porque no están en git.
 
-Un solo módulo (cambia `protestas-rss` por el que quieras):
+Todo el sistema como estaba. Va junto, porque los módulos y el front dependen de `comun/`:
 
 ```
-git restore --source=fdb9c8c --staged --worktree -- protestas-rss
+git restore --source=1483691 --staged --worktree -- comun front incidentes homicidios-rss detenciones-rss protestas-rss
 ```
 
 Solo mirar cómo era un archivo, sin cambiar nada:
 
 ```
-git show fdb9c8c:protestas-rss/src/protestas_rss/adaptador.py
+git show 1483691:protestas-rss/src/protestas_rss/adaptador.py
 ```
-
-Al volver un módulo, `comun/tests/test_arquitectura.py` avisará de que le faltan capas: es lo esperado.

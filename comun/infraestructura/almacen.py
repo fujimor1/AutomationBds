@@ -1,8 +1,12 @@
-"""Casos en SQLite (un caso = una noticia candidata). Cada hilo o petición abre el suyo."""
+"""Casos, noticias recibidas y consultas en SQLite. Cada hilo o petición abre el suyo."""
 import datetime as dt
 import json
 import sqlite3
+import time
 from pathlib import Path
+
+from ..dominio.casos import sin_sufijo
+from ..dominio.publicacion import Publicacion
 
 ESQUEMA = """
 create table if not exists casos(
@@ -15,16 +19,16 @@ create table if not exists historial(
   cambios text default '{}');
 create table if not exists distintos(caso integer, otro integer, primary key(caso, otro));
 create table if not exists ciclos(id integer primary key autoincrement, inicio text, estado text);
+create table if not exists publicaciones(
+  enlace text primary key, titulo text, descripcion text, fecha text, fuente text, recibida text,
+  estado text default 'pendiente', motivo text default '', intentos integer default 0,
+  reintentar_desde real default 0, clase text default '', error text default '');
+create index if not exists ix_publicaciones on publicaciones(estado, reintentar_desde);
 """
-ESTADOS = ("por_revisar", "aprobado", "duplicado", "rechazado", "exportado")
 
 
 def ahora() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-
-
-def sin_sufijo(enlace: str) -> str:
-    return (enlace or "").split("#victima-")[0]
 
 
 class Almacen:
@@ -33,6 +37,14 @@ class Almacen:
         self.db = sqlite3.connect(ruta, timeout=30)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(ESQUEMA)
+        columnas = {r["name"] for r in self.db.execute("pragma table_info(ciclos)")}
+        for columna in ("fin", "fallos"):   # las bases creadas antes no las tienen
+            if columna not in columnas:
+                try:
+                    self.db.execute(f"alter table ciclos add column {columna} text")
+                except sqlite3.OperationalError as error:   # otro proceso la agregó a la vez
+                    if "duplicate column" not in str(error):
+                        raise
 
     def __enter__(self):
         return self
@@ -128,10 +140,55 @@ class Almacen:
         self.db.commit()
         return c.lastrowid
 
-    def terminar_ciclo(self, id_, estado):
-        self.db.execute("update ciclos set estado=? where id=?", (estado, id_))
+    def terminar_ciclo(self, id_, estado, fallos=()):
+        self.db.execute("update ciclos set estado=?, fin=?, fallos=? where id=?",
+                        (estado, ahora(), json.dumps(list(fallos), ensure_ascii=False), id_))
         self.db.commit()
 
-    def ultimo_ciclo(self):
-        r = self.db.execute("select inicio, estado from ciclos order by id desc limit 1").fetchone()
-        return dict(r) if r else None
+    def ultimo_ciclo(self, estado=None):
+        q, a = ("where estado=?", (estado,)) if estado else ("", ())
+        r = self.db.execute(f"select inicio, fin, estado, fallos from ciclos {q} order by id desc limit 1", a).fetchone()
+        return dict(r) | {"fallos": json.loads(r["fallos"] or "[]")} if r else None
+
+    # --- noticias recibidas: se guardan antes de procesarlas, para no perderlas si algo falla ---------------------
+
+    def recibir(self, publicaciones) -> int:
+        """Guarda las que no se conocían. Devuelve cuántas."""
+        antes = self.db.total_changes
+        self.db.executemany(
+            "insert or ignore into publicaciones(enlace,titulo,descripcion,fecha,fuente,recibida) select ?,?,?,?,?,? "
+            "where not exists(select 1 from casos where enlace=?)",
+            [(p.enlace, p.titulo, p.descripcion, p.fecha, p.fuente, ahora(), p.enlace) for p in publicaciones])
+        self.db.commit()
+        return self.db.total_changes - antes
+
+    def por_procesar(self) -> list:
+        """(publicación, intentos) de las pendientes a las que ya les toca."""
+        return [(Publicacion(r["enlace"], r["titulo"], r["descripcion"], r["fecha"], r["fuente"]), r["intentos"])
+                for r in self.db.execute("select * from publicaciones where estado='pendiente' and "
+                                         "reintentar_desde<=? order by rowid", (time.time(),))]
+
+    def resolver(self, enlace, estado, motivo=""):
+        self.db.execute("update publicaciones set estado=?, motivo=?, clase='', error='' where enlace=?", (estado, motivo, enlace))
+        self.db.commit()
+
+    def aplazar(self, enlace, intentos, espera, clase, error):
+        """Con espera None ya no se reintenta: queda 'fallida' para que decida una persona."""
+        self.db.execute("update publicaciones set estado=?, intentos=?, reintentar_desde=?, clase=?, error=? where enlace=?",
+                        ("fallida" if espera is None else "pendiente", intentos, time.time() + (espera or 0), clase, error, enlace))
+        self.db.commit()
+
+    def reintentar(self, estado, enlace=None) -> int:
+        """Devuelve a la cola las 'fallida' o las 'descartada'; todas o solo una."""
+        c = self.db.execute("update publicaciones set estado='pendiente', intentos=0, reintentar_desde=0 "
+                            "where estado=? and enlace=coalesce(?, enlace)", (estado, enlace))
+        self.db.commit()
+        return c.rowcount
+
+    def recibidas(self) -> dict:
+        """Cuántas hay por estado y el detalle de las que tienen un fallo."""
+        conteos = dict(self.db.execute("select estado, count(*) from publicaciones group by estado").fetchall())
+        fallos = [dict(r) for r in self.db.execute(
+            "select enlace, titulo, fuente, estado, intentos, clase, error from publicaciones "
+            "where error<>'' order by estado, rowid desc limit 100")]
+        return dict(conteos=conteos, con_fallo=fallos)

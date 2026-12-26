@@ -2,7 +2,7 @@
 import datetime as dt
 from pathlib import Path
 
-from comun.excel_tabla import Calculada
+from comun.infraestructura.excel_tabla import Calculada
 
 from ..dominio import criterios
 from ..dominio.fechas import DIAS

@@ -1,10 +1,10 @@
 """¿Dos noticias cuentan la misma detención?"""
 import datetime as dt
 
-from comun.repetidas import coinciden
+from comun.dominio.repetidas import coinciden
 
 from .delitos import PENDIENTE
-from .lugares import clave
+from comun.dominio.lugares import clave
 
 
 def mismo_hecho(a, b):

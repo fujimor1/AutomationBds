@@ -8,9 +8,9 @@ from pathlib import Path
 import openpyxl
 from openpyxl.worksheet.table import Table, TableFormula
 
-from comun import excel_tabla
-from comun.fuentes import Publicacion
-from comun.servicio import Automatizacion
+from comun.componer import crear
+from comun.dominio.publicacion import Publicacion
+from comun.infraestructura import excel_tabla
 
 
 class Adaptador:
@@ -51,8 +51,8 @@ class FlujoTests(unittest.TestCase):
         tabla.tableColumns[0].calculatedColumnFormula = TableFormula(attr_text="ROW()-1")
         hoja.add_table(tabla)
         libro.save(self.dir / "bd.xlsx")
-        self.auto = Automatizacion(self.dir, {"bd": "bd.xlsx", "base": "data/c.sqlite3",
-                                              "busqueda": {"desde": "2026-01-01", "hasta": "2026-12-31"}}, Adaptador())
+        self.auto = crear(self.dir, {"bd": "bd.xlsx", "base": "data/c.sqlite3",
+                                     "busqueda": {"desde": "2026-01-01", "hasta": "2026-12-31"}}, Adaptador())
 
     def publicaciones(self):
         return [Publicacion(f"https://a.pe/{n}", t, "", "2026-12-20T10:00:00-05:00", "x")

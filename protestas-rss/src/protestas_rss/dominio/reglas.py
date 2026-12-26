@@ -1,7 +1,7 @@
 """¿La noticia cuenta una protesta que ya se dio o se está dando? Un anuncio no cuenta."""
 import re
 
-from .normalizar import legible, sin_tildes
+from comun.dominio.normalizar import legible, sin_tildes
 
 MEDIDA = r"(?:protestas?|plant[oo]n\w*|marchas?|paros?|huelgas?|movilizacion\w*|bloqueos?|paralizacion\w*|medidas? de (?:fuerza|lucha|protesta))"
 # Palabras de protesta usadas para otra cosa.

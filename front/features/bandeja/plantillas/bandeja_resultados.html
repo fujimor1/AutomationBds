@@ -13,7 +13,8 @@
   <p class="metadatos">
     Último ciclo RSS · <time datetime="{{ ultimo_ciclo.inicio }}">{{ ultimo_ciclo.inicio|fecha_hora }}</time> (Lima) ·
     {{ {'en_curso': 'En curso', 'completo': 'Completado', 'incompleto': 'Incompleto',
-         'interrumpido': 'Interrumpido'}[ultimo_ciclo.estado] }}
+         'interrumpido': 'Interrumpido', 'fallido': 'No se pudo consultar'}[ultimo_ciclo.estado] }}
+    {% if ultimo_ciclo.estado in ('incompleto', 'fallido', 'interrumpido') %}· <a class="enlace-texto" href="{{ url_for('estado').path }}">Ver qué pasó</a>{% endif %}
   </p>
   {% endif %}
   <nav class="pestanas" aria-label="Filtrar por estado">

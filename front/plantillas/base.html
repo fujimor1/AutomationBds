@@ -40,6 +40,8 @@
         </a>
         {% endif %}
         {% endfor %}
+        <a href="{{ url_for('estado').path }}" class="menu-enlace{% if seccion == 'estado' %} activo{% endif %}"
+           {% if seccion == 'estado' %}aria-current="page"{% endif %}>{{ icono('pulse') }}<span>Estado</span></a>
       </nav>
       <div class="lateral-pie">
         {{ icono('database-2') }}

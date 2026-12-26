@@ -1,8 +1,8 @@
-"""Conecta las piezas de detenciones con el flujo común (comun/servicio.py). Aquí no van reglas:
+"""Conecta las piezas de detenciones con el flujo común (comun/aplicacion/servicio.py). Aquí no van reglas:
 dominio/ tiene las reglas, aplicacion/ los casos de uso e infraestructura/ el modelo, el Excel y la web."""
 from pathlib import Path
 
-from comun.pagina_web import PaginaOriginal
+from comun.infraestructura.pagina_web import PaginaOriginal
 
 from .aplicacion import completar_caso, revisar_caso
 from .aplicacion.procesar_publicacion import ProcesarPublicacion
@@ -25,7 +25,7 @@ class Detenciones:
     corregir, validar = staticmethod(revisar_caso.corregir), staticmethod(revisar_caso.validar)
     mismo_hecho = staticmethod(repetidas.mismo_hecho)
     posible_repetida = staticmethod(repetidas.posible_repetida)
-    # Lo que otra fuente del mismo hecho puede aportar (comun/alimentar.py).
+    # Lo que otra fuente del mismo hecho puede aportar (comun/dominio/alimentar.py).
     bloques, contrastar = completar_caso.BLOQUES, completar_caso.CONTRASTAR
     mejora, nota_vigente = staticmethod(completar_caso.mejora), staticmethod(completar_caso.nota_vigente)
     fila = staticmethod(fila_excel.fila)

@@ -13,7 +13,7 @@ from pathlib import Path
 PROYECTO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROYECTO / "src"))
 
-from detenciones_rss.dominio.lugares import clave  # noqa: E402
+from comun.dominio.lugares import clave  # noqa: E402
 from detenciones_rss.infraestructura.calles import Calles  # noqa: E402
 
 DATOS = PROYECTO / "data"

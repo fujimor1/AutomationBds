@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..dominio.frases import DESTINO, NOMBRE, extraer, recortar
 from ..dominio.lugares import PENDIENTE, Lugares, clave
-from ..dominio.normalizar import legible
+from comun.dominio.normalizar import legible
 from . import bd
 
 ANCASH = "02"

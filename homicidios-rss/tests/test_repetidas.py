@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # comun/
 
-from comun.alimentar import alimentar, contrastes, devolver  # noqa: E402
+from comun.dominio.alimentar import alimentar, contrastes, devolver  # noqa: E402
 from homicidios_rss.adaptador import Homicidios  # noqa: E402
 from homicidios_rss.dominio.repetidas import mismo_hecho, posible_repetida  # noqa: E402
 from homicidios_rss.dominio.victimas import habla_de_varias  # noqa: E402

@@ -19,7 +19,7 @@ class Modulo:
     descripcion: str = "Revisa los casos"
     hecho: str = ""       # cómo se llama el hecho, si no es el singular
     no_es: str = ""
-    auto: object = None   # comun.servicio.Automatizacion
+    auto: object = None   # comun.aplicacion.servicio.Automatizacion
     error: str = ""
 
     def __post_init__(self):
@@ -43,7 +43,7 @@ class Modulo:
 
     @cached_property
     def revision(self):
-        from comun.revision import Revision
+        from comun.aplicacion.revision import Revision
 
         return Revision(self.auto)
 
@@ -63,12 +63,11 @@ def cargar() -> dict[str, Modulo]:
         modulo = modulos[clave] = Modulo(clave, clave.capitalize(), **textos)
         raiz = RAIZ / f"{clave}-rss"
         try:
-            from comun import cli
-            from comun.servicio import Automatizacion
+            from comun import cli, componer
 
             cfg = cli.configuracion(raiz)
             adaptador = getattr(importlib.import_module(f"{clave}_rss.adaptador"), clase)(raiz, cfg)
-            modulo.auto = Automatizacion(raiz, cfg, adaptador)
+            modulo.auto = componer.crear(raiz, cfg, adaptador)
         except Exception as error:
             LOG.exception("No se pudo cargar %s", clave)
             modulo.error = f"{type(error).__name__}: {error}"

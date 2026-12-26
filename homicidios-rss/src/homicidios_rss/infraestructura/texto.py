@@ -3,7 +3,7 @@ import html
 import re
 import unicodedata
 
-from ..dominio.normalizar import sin_disfraz
+from comun.dominio.normalizar import sin_disfraz
 
 _ETIQUETAS = re.compile(r"<[^>]+>")
 _ESPACIOS = re.compile(r"\s+")

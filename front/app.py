@@ -2,10 +2,11 @@ import base64
 import binascii
 import hmac
 import ipaddress
+import logging
 import os
 import secrets
 import sqlite3
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -13,12 +14,10 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.responses import PlainTextResponse
 
-from incidentes_rss.infraestructura.configuracion import Configuracion
-from incidentes_rss.infraestructura.geografia import CatalogoUbigeo
-from incidentes_rss.infraestructura.repositorio_sqlite import RepositorioSQLite
-from . import INCIDENTES, modulos
+from . import INCIDENTES, modulos, router
 from .compartido import DIRECTORIO, render
-from .router import router
+
+LOG = logging.getLogger(__name__)
 
 
 def es_local(request: Request) -> bool:
@@ -43,17 +42,24 @@ def identidad_valida(request: Request, usuario: str, clave: str) -> bool:
     return hmac.compare_digest(identidad, f"{usuario}:{clave}".encode("utf-8"))
 
 
+def cargar_incidentes(estado, ruta: Path) -> None:
+    """Deja en 'estado' su configuración y su catálogo, o por qué no se pudo."""
+    estado.config = estado.catalogo = None
+    if estado.error_incidentes:
+        return
+    try:
+        from . import incidentes
+
+        estado.config, estado.catalogo = incidentes.cargar(ruta)
+    except Exception as error:
+        LOG.exception("Incidentes no carga; las demás BD siguen")
+        estado.error_incidentes = f"{type(error).__name__}: {error}"
+
+
 def crear_app(ruta: Path | None = None, otras_bd: dict | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(panel):
-        config = Configuracion.cargar(ruta or Path(os.getenv("INCIDENTES_CONFIG") or INCIDENTES / "config" / "automatizacion.toml"))
-        catalogo = CatalogoUbigeo(config.ubigeo)
-        catalogo.validar_zonas(config.zonas)
-        config.base.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(config.base)) as conexion:
-            RepositorioSQLite(conexion)
-        panel.state.config = config
-        panel.state.catalogo = catalogo
+        cargar_incidentes(panel.state, ruta or Path(os.getenv("INCIDENTES_CONFIG") or INCIDENTES / "config" / "automatizacion.toml"))
         panel.state.modulos = modulos.cargar() if otras_bd is None else otras_bd
         yield
 
@@ -83,8 +89,15 @@ def crear_app(ruta: Path | None = None, otras_bd: dict | None = None) -> FastAPI
     async def error_http(request, error):
         return render(request, "error.html", seccion="", status=error.status_code, mensaje=error.detail)
 
+    @panel.exception_handler(sqlite3.Error)
+    async def error_base(request, error):
+        LOG.error("No se pudo usar una base en %s", request.url.path, exc_info=error)
+        return render(request, "error.html", seccion="", status=503,
+                      mensaje="No se pudo leer la base de esta página. Puede estar en uso o dañada; las demás siguen disponibles.")
+
     panel.mount("/estatico", StaticFiles(directory=DIRECTORIO / "estatico"), name="estatico")
-    panel.include_router(router)
+    rutas, panel.state.error_incidentes = router.crear()
+    panel.include_router(rutas)
     return panel
 
 

@@ -2,8 +2,8 @@
 import re
 
 from .frases import NOMBRE, recortar
-from .lugares import clave
-from .normalizar import legible
+from comun.dominio.lugares import clave
+from comun.dominio.normalizar import legible
 
 UNIDAD = re.compile(
     r"\b(?i:(depincri|divincri|areincri|dirincri|divopus|gorex|dirmeamb|areandro|comisar[ií]a|terna|serenazgo|"

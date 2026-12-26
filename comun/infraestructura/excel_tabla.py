@@ -7,6 +7,7 @@ import datetime as dt
 import os
 import posixpath
 import re
+import shutil
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zipfile import ZipFile
@@ -15,16 +16,14 @@ from lxml import etree
 from openpyxl.formula.translate import Translator
 from openpyxl.utils import column_index_from_string, get_column_letter
 
+from ..dominio.errores import ExcelOcupado
+
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 PAQUETE = "http://schemas.openxmlformats.org/package/2006/relationships"
 CONTENIDOS = "http://schemas.openxmlformats.org/package/2006/content-types"
 LIBRO, RELS, TIPOS = "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "[Content_Types].xml"
 CONTROL, PARTE_CONTROL = "_exportados_automatizacion", "xl/worksheets/exportados_automatizacion.xml"
-
-
-class ExcelOcupado(Exception):
-    pass
 
 
 class Calculada:
@@ -263,3 +262,9 @@ def agregar_filas(ruta: Path, hoja: str, tabla: str, filas: list[tuple[str, dict
     finally:
         if temporal is not None:
             temporal.unlink(missing_ok=True)
+
+
+def agregar_con_respaldo(ruta: Path, hoja: str, tabla: str, filas, respaldos: Path) -> None:
+    respaldos.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ruta, respaldos / f"{ruta.stem}_{dt.datetime.now():%Y%m%d_%H%M%S}.xlsx")
+    agregar_filas(ruta, hoja, tabla, filas)

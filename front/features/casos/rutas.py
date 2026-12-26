@@ -6,9 +6,10 @@ from starlette.datastructures import FormData
 from starlette.responses import RedirectResponse, StreamingResponse
 
 from ... import conglomerado
-from ...compartido import ESTADOS, es_htmx, formulario, paginacion, render, revisor, texto
-from ..bandeja.rutas import POR_ACLARAR, TAMANO, eventos_bandeja
-from ..revision.rutas import correccion_formulario
+from ...compartido import (
+    ESTADOS, POR_ACLARAR, TAMANO, correccion_formulario, es_htmx, eventos_bandeja, formulario, paginacion, render,
+    revisor, texto,
+)
 
 router = APIRouter()
 
@@ -136,7 +137,7 @@ def confirmar(request: Request, m: Elegido):
 
 @router.post("/{modulo}/llenado", name="casos:ejecutar_llenado")
 def llenar(request: Request, m: Elegido, datos: Formulario):
-    from comun.excel_tabla import ExcelOcupado
+    from comun.dominio.errores import ExcelOcupado
 
     try:
         m.auto.llenar(texto(datos, "huella"), revisor(request, datos))

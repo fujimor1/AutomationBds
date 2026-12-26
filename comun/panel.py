@@ -2,6 +2,7 @@
 
 API:
   GET  /api/resumen                  cuántos casos hay por estado
+  GET  /api/estado                   última consulta, pendientes y noticias con fallo
   GET  /api/campos                   campos editables
   GET  /api/casos?estado=por_revisar
   GET  /api/casos/{id}
@@ -16,8 +17,8 @@ import logging
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .almacen import ESTADOS
-from .excel_tabla import ExcelOcupado
+from .dominio.casos import ESTADOS
+from .dominio.errores import ErrorAutomatizacion, ExcelOcupado
 
 LOG = logging.getLogger(__name__)
 NOMBRES = dict(zip(ESTADOS, ("Por revisar", "Aprobados", "Repetidos", "Rechazados", "Escritos en la BD")))
@@ -101,6 +102,8 @@ def crear_manejador(auto, puerto: int):
         def _api_get(self, partes, estado):
             if partes == ["resumen"]:
                 return self._json(auto.resumen())
+            if partes == ["estado"]:
+                return self._json(auto.situacion())
             if partes == ["campos"]:
                 return self._json([dict(clave=k, etiqueta=t, opciones=o) for k, t, o in auto.adaptador.campos])
             if partes == ["llenado"]:
@@ -188,7 +191,7 @@ def crear_manejador(auto, puerto: int):
                     return self._json(dict(error=error), 422) if error else self._json(dict(ok=True))
             except ExcelOcupado as error:
                 return self._json(dict(error=str(error)), 409)
-            except (ValueError, AttributeError, OSError) as error:
+            except (ErrorAutomatizacion, ValueError, AttributeError, OSError) as error:
                 return self._json(dict(error=str(error)), 422)
             self._json(dict(error="No existe"), 404)
 

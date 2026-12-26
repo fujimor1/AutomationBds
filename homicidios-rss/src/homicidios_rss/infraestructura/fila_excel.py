@@ -1,7 +1,7 @@
 """Un caso aprobado, como fila de la tabla de BD_Homicidios."""
 import datetime as dt
 
-from comun.excel_tabla import Calculada
+from comun.infraestructura.excel_tabla import Calculada
 
 from ..dominio.extraccion import DESC, DIAS
 

@@ -6,8 +6,8 @@ from contextlib import closing
 from datetime import date
 
 import front
-from comun.fuentes import Publicacion
-from comun.tests.test_flujo import FlujoTests
+from comun.dominio.publicacion import Publicacion
+from comun.tests import test_flujo
 from fastapi.testclient import TestClient
 from front.app import crear_app
 from front.modulos import Modulo
@@ -19,7 +19,7 @@ import openpyxl
 
 class CasosTests(unittest.TestCase):
     def setUp(self):
-        FlujoTests.setUp(self)   # Excel de una fila y su Automatizacion
+        test_flujo.FlujoTests.setUp(self)   # Excel de una fila y su Automatizacion
         a = self.auto.adaptador
         a.campos = [("fecha", "Fecha (AAAA-MM-DD)", None), ("nombre", "Nombre", None), ("tipo", "Tipo", ["A", "B"]),
                     ("distrito", "Distrito", None), ("latitud", "Latitud", None), ("longitud", "Longitud", None)]

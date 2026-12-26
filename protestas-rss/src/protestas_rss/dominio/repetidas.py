@@ -1,7 +1,7 @@
 """¿Dos noticias cuentan la misma protesta?"""
 import datetime as dt
 
-from comun.repetidas import coinciden
+from comun.dominio.repetidas import coinciden
 
 from .lugares import clave
 from .motivos import PENDIENTE

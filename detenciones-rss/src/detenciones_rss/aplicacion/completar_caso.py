@@ -1,4 +1,4 @@
-"""Qué puede aportar otra fuente del mismo hecho (lo usa comun/alimentar.py)."""
+"""Qué puede aportar otra fuente del mismo hecho (lo usa comun/dominio/alimentar.py)."""
 from ..dominio.delitos import PENDIENTE
 
 BLOQUES = {"delito": ("delito", "palabras"), "detenidos": ("detenidos", "hombres", "mujeres"), "banda": ("banda",),

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # comun/
 
-from comun.fuentes import Publicacion  # noqa: E402
+from comun.dominio.publicacion import Publicacion  # noqa: E402
 from detenciones_rss.aplicacion.procesar_publicacion import ProcesarPublicacion  # noqa: E402
 
 TITULO = "PNP detuvo a dos hombres por robo en Chimbote"

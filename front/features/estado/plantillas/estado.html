@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "componentes.html" import icono %}
+{% block titulo %}Estado · ABD{% endblock %}
+{% block ruta %}Estado de la búsqueda{% endblock %}
+{% block contenido %}
+<header class="cabecera-seccion">
+  <span class="icono-seccion">{{ icono('pulse') }}</span>
+  <h1>Estado de la búsqueda</h1>
+  <p>Cuándo consultó noticias cada base, qué falló y qué se volverá a intentar.</p>
+</header>
+{% if aviso %}<p class="metadatos" role="status"><strong>{{ aviso }}</strong></p>{% endif %}
+<section class="panel" aria-label="Estado por base de datos">
+  <table class="tabla tabla-aclarar">
+    <thead><tr><th>Base</th><th>Estado</th><th>Última consulta</th><th>Última completa</th><th>En cola</th></tr></thead>
+    <tbody>
+      {% for f in filas %}
+      <tr>
+        <td><a class="enlace-titulo" href="{{ f.modulo.ruta }}">{{ f.modulo.nombre }}</a>
+          {% if f.error %}<small>{{ f.error }}</small>{% endif %}
+          {% for fallo in f.ultimo.fallos if f.ultimo %}
+          <small class="aviso-repetida">{{ clases.get(fallo.clase, fallo.clase) }} · {{ fallo.origen }}: {{ fallo.mensaje }}</small>
+          {% endfor %}
+        </td>
+        <td><span class="estado estado-{{ f.veredicto[1] }}"><span class="punto"></span>{{ f.veredicto[0] }}</span></td>
+        <td>{{ f.ultimo.inicio|fecha_hora if f.ultimo else '—' }}</td>
+        <td>{{ f.correcto|fecha_hora if f.correcto else '—' }}</td>
+        <td>{{ f.pendientes }}{% if f.fallidas %}<small class="aviso-repetida">{{ f.fallidas }} sin procesar</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% for f in filas if f.con_fallo %}
+<section class="panel" aria-label="Noticias con fallo de {{ f.modulo.nombre }}">
+  <header class="encabezado-panel"><div><h2>{{ f.modulo.nombre }}: noticias que fallaron</h2>
+    <p>Las que están en cola se reintentan solas. Las demás esperan tu decisión.</p></div></header>
+  <table class="tabla tabla-aclarar">
+    <thead><tr><th>Noticia</th><th>Qué pasó</th><th>Intentos</th><th></th></tr></thead>
+    <tbody>
+      {% for n in f.con_fallo %}
+      <tr>
+        <td>{% if n.enlace|enlace_externo %}<a class="enlace-texto" href="{{ n.enlace|enlace_externo }}" target="_blank" rel="noopener noreferrer">{{ n.titulo or n.enlace }}</a>{% else %}{{ n.titulo }}{% endif %}
+          <small>{{ n.fuente }}</small></td>
+        <td>{{ clases.get(n.clase, n.clase) }}<small>{{ n.error }}</small></td>
+        <td>{{ n.intentos }}</td>
+        <td>{% if n.estado == 'fallida' %}
+          <form method="post" action="{{ url_for('reintentar_noticia', modulo=f.modulo.clave).path }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="enlace" value="{{ n.enlace }}">
+            <button class="boton boton-mini" type="submit">Reintentar</button>
+          </form>{% else %}En cola{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% endblock %}

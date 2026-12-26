@@ -3,11 +3,11 @@ import datetime as dt
 
 import openpyxl
 
-from comun.fuentes import enlace_canonico
+from comun.dominio.publicacion import enlace_canonico
 
 from ..dominio.delitos import categorias
-from ..dominio.lugares import clave as normalizar
-from .texto import para_modelo
+from comun.dominio.lugares import clave as normalizar
+from comun.infraestructura.texto import para_modelo
 
 
 def ejemplos(ruta, hoja: str) -> list[dict]:

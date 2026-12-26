@@ -4,7 +4,7 @@ import re
 import csv
 from pathlib import Path
 
-from .normalizar import sin_tildes
+from comun.dominio.normalizar import sin_tildes
 
 PENDIENTE = "PENDIENTE"
 ANCASH = "02"

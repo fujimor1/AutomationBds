@@ -14,6 +14,9 @@ Las cuatro se revisan en el mismo front: `front/ENCENDER.bat`, http://127.0.0.1:
 | `protestas-rss/` | Protestas en Áncash | `/protestas` | `bds/BD_RegistroProtestas.xlsx` |
 | `comun/` | RSS, API y escritura en Excel de homicidios, detenciones y protestas | | |
 
+Cómo está hecho y qué pasa si algo falla: `docs/ARQUITECTURA.md`. Cómo era antes: `docs/ESTRUCTURA_ANTERIOR.md`.
+Cómo va la búsqueda de cada BD: http://127.0.0.1:8000/estado
+
 ## 1. Lo que NO está en el repositorio (cópialo a mano)
 
 | Qué | Dónde va | Para qué |
@@ -82,6 +85,7 @@ Para cambiar el puerto: `puerto` en `config.toml`.
 | Método y ruta | Para qué |
 |---|---|
 | `GET /api/resumen` | Casos por estado |
+| `GET /api/estado` | Última consulta, noticias en cola y fallos |
 | `GET /api/campos` | Campos editables |
 | `GET /api/casos?estado=por_revisar` | Lista (`aprobado`, `duplicado`, `rechazado`, `exportado`) |
 | `GET /api/casos/{id}` | Un caso |
@@ -96,7 +100,8 @@ API, solo sus páginas web.
 ## 6. Pruebas
 
 ```
-python -X utf8 -m unittest comun.tests.test_flujo
+python -X utf8 -m unittest discover -s comun/tests -t .
+python -X utf8 -m unittest discover -s front/tests -t .     (necesita: pip install httpx2)
 cd detenciones-rss && set PYTHONPATH=src && python -X utf8 -m unittest discover -s tests
 ```
 

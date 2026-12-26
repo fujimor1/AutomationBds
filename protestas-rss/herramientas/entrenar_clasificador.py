@@ -20,7 +20,7 @@ from comun import cli  # noqa: E402
 from protestas_rss.dominio.reglas import decidir, evaluar  # noqa: E402
 from protestas_rss.infraestructura import bd  # noqa: E402
 from protestas_rss.infraestructura.clasificador import nuevo_modelo  # noqa: E402
-from protestas_rss.infraestructura.texto import para_modelo  # noqa: E402
+from comun.infraestructura.texto import para_modelo  # noqa: E402
 
 DATOS = PROYECTO / "data" / "entrenamiento"
 

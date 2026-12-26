@@ -14,7 +14,7 @@ PROYECTO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROYECTO / "src"))
 
 sys.path.insert(0, str(PROYECTO.parent))
-from comun.pagina_web import descargar, es_red_social  # noqa: E402
+from comun.infraestructura.pagina_web import descargar, es_red_social  # noqa: E402
 
 EXCEL = PROYECTO.parent / "bds" / "BD_Homicidios.xlsx"
 SALIDA = PROYECTO / "data" / "entrenamiento" / "positivos_web.csv"

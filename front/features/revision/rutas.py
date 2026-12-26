@@ -11,7 +11,8 @@ from incidentes_rss.infraestructura.exportador_excel import ExportadorExcel
 from incidentes_rss.infraestructura.geografia import CatalogoReferencias
 from incidentes_rss.infraestructura.repositorio_sqlite import EjecucionActiva
 from ... import conglomerado
-from ...compartido import abrir_repositorio, cargar_caso, configuracion, formulario, render, revisor, texto
+from ...compartido import configuracion, correccion_formulario, formulario, render, revisor, texto
+from ...incidentes import abrir_repositorio, cargar_caso
 
 router = APIRouter(prefix="/incidentes")
 Formulario = Annotated[FormData, Depends(formulario)]
@@ -62,30 +63,6 @@ def redirigir_revision(request, identificador, aviso, campo=""):
     if campo:
         destino += f"#campo-{campo}"
     return RedirectResponse(destino, status_code=303)
-
-
-def correccion_formulario(campo: str, datos: FormData, obligatorios=OBLIGATORIOS) -> dict:
-    motivo = texto(datos, "motivo")
-    if motivo == "otro":
-        motivo = texto(datos, "otro_motivo")
-    cambio = {"motivo": motivo, "enlace": texto(datos, "enlace"), "evidencia": texto(datos, "evidencia")}
-    modo = texto(datos, "modo")
-    if modo == "revisar":
-        return cambio
-    if modo == "vacio" and campo not in obligatorios:
-        return cambio | {"valor": None}
-    if modo != "valor":
-        raise ValueError("Selecciona cómo resolver el campo.")
-    if campo == "coordenadas":
-        try:
-            latitud, longitud = (float(texto(datos, nombre).replace(",", ".")) for nombre in ("latitud", "longitud"))
-        except ValueError as error:
-            raise ValueError("Indica una latitud y longitud válidas.") from error
-        valor = {"latitud": latitud, "longitud": longitud,
-                 "fuente": texto(datos, "fuente_coordenadas"), "precision": texto(datos, "precision")}
-    else:
-        valor = texto(datos, "valor")
-    return cambio | {"valor": valor}
 
 
 @router.get("/{identificador}", name="ver_incidente")
@@ -143,7 +120,7 @@ def corregir(request: Request, identificador: str, campo: str, datos: Formulario
     if campo not in CAMPOS:
         return mostrar_caso(request, identificador, error="El campo solicitado no existe.", status=404)
     try:
-        cambio = correccion_formulario(campo, datos)
+        cambio = correccion_formulario(campo, datos, OBLIGATORIOS)
         guardar(request, identificador, datos, "corregir", {campo: cambio})
     except ValueError as error:
         return mostrar_caso(request, identificador, error=str(error), campo=campo, entrada=dict(datos), status=422)

@@ -13,8 +13,8 @@ import datetime as dt
 import json
 import re
 
-from .almacen import sin_sufijo
-from .alimentar import contrastes, vacio
+from ..dominio.alimentar import contrastes, vacio
+from ..dominio.casos import sin_sufijo
 
 COORDENADAS = "coordenadas"
 FALTANTES = (None, "", "PENDIENTE")

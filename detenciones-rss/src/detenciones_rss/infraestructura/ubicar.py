@@ -10,8 +10,8 @@ import re
 from pathlib import Path
 
 from ..dominio.frases import extraer
-from ..dominio.lugares import PENDIENTE, Lugares, clave, limpiar
-from ..dominio.normalizar import legible
+from comun.dominio.lugares import PENDIENTE, Lugares, clave, limpiar
+from comun.dominio.normalizar import legible
 from ..dominio.unidades import tipo_unidad, unidad_de
 from .calles import Calles
 

@@ -1119,6 +1119,17 @@ class RepositorioSQLite:
         fila = self.db.execute("SELECT inicio,fin,estado FROM ciclos_rss ORDER BY id DESC LIMIT 1").fetchone()
         return dict(fila) if fila else None
 
+    def situacion_rss(self) -> dict:
+        """Última consulta, última completa y noticias en cola, para la página de estado del front."""
+        ultimo = self.ultimo_ciclo_rss()
+        correcto = self.db.execute("SELECT inicio FROM ciclos_rss WHERE estado='completo' ORDER BY id DESC LIMIT 1").fetchone()
+        pendientes = [dict(f) for f in self.db.execute(
+            "SELECT enlace,titulo,fuente,intentos,COALESCE(motivo,'') AS error FROM publicaciones "
+            "WHERE estado='pendiente' ORDER BY rowid DESC")]
+        return dict(ultimo=ultimo and ultimo | {"fallos": []}, correcto=correcto["inicio"] if correcto else "",
+                    pendientes=len(pendientes), fallidas=0,
+                    con_fallo=[p | {"estado": "pendiente", "clase": "temporal"} for p in pendientes if p["intentos"]][:100])
+
     def _evolucion(self, *, incidente_id=None, enlace=None) -> list[dict]:
         filas = self.db.execute(
             """SELECT a.fecha,a.evento,a.detalle,a.cambios,c.inicio AS ciclo,

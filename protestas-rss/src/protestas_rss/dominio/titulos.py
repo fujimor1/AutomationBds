@@ -2,7 +2,7 @@
 import re
 
 from .lugares import clave
-from .normalizar import legible
+from comun.dominio.normalizar import legible
 
 VACIAS = set("""para como este esta estos estas desde hasta entre sobre tras cuando donde quien segun tambien pero porque
 durante mientras luego hacia contra ante bajo ancash noticia noticias video ultimo minuto lunes martes miercoles jueves

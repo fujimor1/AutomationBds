@@ -5,10 +5,10 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 MODULOS = {"incidentes": RAIZ / "incidentes" / "incidentes-rss" / "src" / "incidentes_rss",
-           **{m: RAIZ / f"{m}-rss" / "src" / f"{m}_rss" for m in ("homicidios", "detenciones", "protestas")}}
+           "comun": RAIZ / "comun", **{m: RAIZ / f"{m}-rss" / "src" / f"{m}_rss" for m in ("homicidios", "detenciones", "protestas")}}
 # Lo que solo puede usar la infraestructura.
-TECNICO = {"sqlite3", "openpyxl", "lxml", "sklearn", "joblib", "urllib.request", "comun.almacen", "comun.excel_tabla",
-           "comun.fuentes", "comun.pagina_web", "comun.panel", "comun.servicio"}
+TECNICO = {"sqlite3", "openpyxl", "lxml", "sklearn", "joblib", "urllib.request", "comun.infraestructura",
+           "comun.componer", "comun.cli", "comun.panel"}
 PROHIBIDO = {"dominio": ("aplicacion", "infraestructura", "adaptador"), "aplicacion": ("infraestructura", "adaptador")}
 
 
@@ -43,7 +43,7 @@ class ArquitecturaTests(unittest.TestCase):
     def test_ningun_modulo_importa_a_otro(self):
         for modulo, paquete in MODULOS.items():
             with self.subTest(modulo=modulo):
-                self.revisar(paquete, ".", {p.name for p in MODULOS.values()} - {paquete.name} | {"front"})
+                self.revisar(paquete, ".", {p.name for p in MODULOS.values()} - {paquete.name, "comun"} | {"front"})
 
     def test_tienen_las_tres_capas(self):
         for modulo in MODULOS:

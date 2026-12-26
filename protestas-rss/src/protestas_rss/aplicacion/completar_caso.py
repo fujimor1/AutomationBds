@@ -1,4 +1,4 @@
-"""Qué puede aportar otra fuente del mismo hecho (lo usa comun/alimentar.py) y qué conviene confirmar."""
+"""Qué puede aportar otra fuente del mismo hecho (lo usa comun/dominio/alimentar.py) y qué conviene confirmar."""
 from ..dominio import criterios
 from ..dominio.criterios import medir
 from ..dominio.lugares import clave

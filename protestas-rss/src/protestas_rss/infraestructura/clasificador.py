@@ -6,7 +6,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 
 from ..dominio.reglas import decidir
-from .texto import para_modelo
+from comun.infraestructura.texto import para_modelo
 
 
 def nuevo_modelo():

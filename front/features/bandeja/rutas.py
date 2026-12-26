@@ -1,6 +1,3 @@
-import asyncio
-import sqlite3
-from contextlib import closing
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -17,35 +14,17 @@ from incidentes_rss.infraestructura.geografia import CatalogoReferencias
 from incidentes_rss.infraestructura.repositorio_sqlite import EjecucionActiva
 from ... import conglomerado
 from ...compartido import (
-    ESTADOS, abrir_repositorio, configuracion, es_htmx, formulario, paginacion, render, revisor, texto,
+    ESTADOS, POR_ACLARAR, TAMANO, configuracion, es_htmx, eventos_bandeja, formulario, paginacion, render, revisor, texto,
 )
+from ...incidentes import abrir_repositorio
 
 router = APIRouter()
-TAMANO = 15
-POR_ACLARAR = "por_aclarar"
 AVISOS = {
     "no_es_accidente": "Noticia descartada: no es un accidente vehicular.",
     "ya_registrada": "La noticia quedó como fuente del incidente elegido.",
     "registrar": "Incidente registrado. Aparece en la lista para revisarlo.",
     "llenado": "Excel llenado. Los incidentes enviados aparecen en Exportados.",
 }
-
-
-async def eventos_bandeja(base):
-    with closing(sqlite3.connect(base, timeout=.2)) as db:
-        anterior = None
-        reloj = asyncio.get_running_loop().time
-        ultimo_envio = reloj()
-        while True:
-            version, = db.execute("PRAGMA data_version").fetchone()
-            if version != anterior:
-                anterior = version
-                ultimo_envio = reloj()
-                yield "event: bandeja\ndata: actualizada\n\n"
-            elif reloj() - ultimo_envio >= 15:
-                ultimo_envio = reloj()
-                yield ": conectado\n\n"
-            await asyncio.sleep(.75)
 
 
 @router.get("/bandeja/eventos", name="eventos_bandeja")

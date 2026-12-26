@@ -1,17 +1,6 @@
-"""El flujo común: consultar noticias -> revisar en el panel -> llenar la BD (solo lo aprobado y confirmado).
+"""El flujo común: recibir noticias -> procesarlas -> revisar en el panel -> llenar la BD (solo lo aprobado y confirmado).
 
-Cada proyecto entrega un 'adaptador' con lo suyo:
-  titulo, campos [(clave, etiqueta, opciones)], columnas_lista [(clave, etiqueta)], hoja, tabla
-  preparar()                      carga modelo y catálogos, y lee la BD
-  procesar(publicacion, fecha)    -> dict(datos, probabilidad, decision, nota) o el motivo de descarte (str)
-  enlaces_bd / hechos_bd          lo que ya está en la BD
-  mismo_hecho(a, b)               ¿dos casos cuentan lo mismo?
-  corregir(datos, formulario)     aplica lo escrito en el panel
-  validar(datos)                  -> mensaje de error o ""
-  fila(datos, enlace)             -> {columna del Excel: valor}
-Y, si le hace falta:
-  ordenar(publicaciones)          en qué orden se procesan
-  bloques, contrastar, falta, mejora, tras_alimentar   qué puede aportar otra fuente (ver alimentar.py)
+No conoce SQLite, RSS ni Excel: los recibe (ver puertos.py) y los une comun/componer.py.
 """
 import collections
 import copy
@@ -19,78 +8,153 @@ import datetime as dt
 import hashlib
 import json
 import logging
-import os
-import shutil
 import threading
 from pathlib import Path
 
-from . import alimentar, excel_tabla, fuentes
-from .almacen import ESTADOS, Almacen, sin_sufijo
+from ..dominio import alimentar
+from ..dominio.casos import ESTADOS, INTENTOS_MAXIMOS, espera_reintento, sin_sufijo
+from ..dominio.errores import ErrorConfiguracion, ErrorTemporal, ExcelOcupado, clase_de, mensaje_de
+from ..dominio.publicacion import LIMA, fecha_publicacion
+from .puertos import AbrirAlmacen, Adaptador, Cerrojo, Escribir, LeerFuentes
 
 LOG = logging.getLogger(__name__)
 
 
 class Automatizacion:
-    def __init__(self, raiz: Path, cfg: dict, adaptador):
+    def __init__(self, raiz: Path, cfg: dict, adaptador: Adaptador, *, abrir: AbrirAlmacen, leer_fuentes: LeerFuentes,
+                 escribir: Escribir, cerrojo: Cerrojo):
         self.raiz, self.cfg, self.adaptador = Path(raiz), cfg, adaptador
+        self._abrir, self._leer_fuentes, self._escribir, self._cerrojo = abrir, leer_fuentes, escribir, cerrojo
         self.bd = (self.raiz / cfg["bd"]).resolve()
         self.base = self.raiz / cfg["base"]
         self._consulta, self._llenado = threading.Lock(), threading.Lock()
 
-    def almacen(self) -> Almacen:
-        return Almacen(self.base)
+    def almacen(self):
+        return self._abrir(self.base)
+
+    def _exclusivo(self, accion: str, ocupado: Exception):
+        return self._cerrojo(self.base.with_name(f"{self.base.name}.{accion}"), ocupado)
 
     def ventana(self):
-        hoy = dt.datetime.now(fuentes.LIMA).date()
+        hoy = dt.datetime.now(LIMA).date()
         leer = lambda v, d: dt.date.fromisoformat(v) if v else d
         busqueda = self.cfg.get("busqueda", {})
         return leer(busqueda.get("desde"), hoy - dt.timedelta(days=3)), leer(busqueda.get("hasta"), hoy)
 
+    # --- consultar -----------------------------------------------------------------------------------------------
+
     def consultar(self, publicaciones=None) -> dict:
-        with self._consulta:
+        """Una consulta completa. Queda anotada como completa, incompleta, fallida o interrumpida, y por qué."""
+        with self._consulta, self._exclusivo("consultando", ErrorTemporal("Ya hay otra consulta en curso")):
             with self.almacen() as almacen:
                 ciclo = almacen.iniciar_ciclo()
-            estado = "incompleto"
+            r, fallos, estado = collections.Counter(leidas=0, nuevas=0), [], "interrumpido"
             try:
-                r = self._consultar(publicaciones)
-                estado = "incompleto" if r.get("errores") else "completo"
-                return r
+                leidas = self._recibir(publicaciones, r, fallos)
+                self._procesar(r)
+                estado = "fallido" if not leidas else "incompleto" if fallos or r["errores"] else "completo"
+                return dict(r)
+            except Exception as error:
+                estado = "fallido"
+                fallos.append(dict(origen="Proceso", clase=clase_de(error), mensaje=mensaje_de(error)))
+                raise
             finally:
                 with self.almacen() as almacen:
-                    almacen.terminar_ciclo(ciclo, estado)
+                    almacen.terminar_ciclo(ciclo, estado, fallos)
 
-    def _consultar(self, publicaciones) -> dict:
-        self.adaptador.preparar(self.bd)
+    def _recibir(self, publicaciones, r, fallos) -> bool:
+        """Guarda las noticias nuevas antes de procesarlas. Dice si se pudo leer alguna fuente."""
+        total = 1
+        if publicaciones is None:
+            publicaciones, malas, total = self._leer_fuentes(self.cfg)
+            fallos += malas
+            for fallo in malas:
+                LOG.warning("%s: %s", fallo["origen"], fallo["mensaje"])
+            total -= len(malas)
         desde, hasta = self.ventana()
-        r = collections.Counter(leidas=0, nuevas=0)
-        publicaciones = fuentes.configuradas(self.cfg) if publicaciones is None else publicaciones
-        if hasattr(self.adaptador, "ordenar"):
-            publicaciones = self.adaptador.ordenar(publicaciones)
+        validas = []
+        for p in publicaciones:
+            r["leidas"] += 1
+            if not desde <= fecha_publicacion(p.fecha).date() <= hasta:
+                r["fuera_de_fechas"] += 1
+            elif p.enlace:
+                validas.append(p)
+            else:
+                r["sin_enlace"] += 1
         with self.almacen() as almacen:
-            for p in publicaciones:
-                r["leidas"] += 1
-                fecha = fuentes.fecha_publicacion(p.fecha)
-                if not desde <= fecha.date() <= hasta:
-                    r["fuera_de_fechas"] += 1
-                elif not p.enlace or almacen.existe(p.enlace):
-                    r["repetidas"] += 1
-                elif p.enlace in self.adaptador.enlaces_bd:
-                    r["ya_en_la_bd"] += 1
-                else:
-                    try:
-                        self._uno(almacen, p, fecha, r)
-                    except Exception:
-                        LOG.exception("No se pudo procesar %s", p.enlace)
-                        r["errores"] += 1
-            for caso in almacen.lista("por_revisar"):   # también las que se vincularon antes
-                self.alimentar(almacen, caso["id"])
-        return dict(r)
+            r["repetidas"] += len(validas) - almacen.recibir(validas)
+        return total > 0
 
-    def _uno(self, almacen, p, fecha, r):
+    def _procesar(self, r):
+        try:
+            self.adaptador.preparar(self.bd)
+        except (ValueError, OSError) as error:   # falta el modelo o el Excel, o está en uso: lo recibido espera en la cola
+            if clase_de(error) == "temporal":
+                raise ErrorTemporal(mensaje_de(error)) from error
+            raise ErrorConfiguracion(mensaje_de(error) if isinstance(error, OSError) else str(error)) from error
+        with self.almacen() as almacen:
+            intentos = {}
+            pendientes = []
+            for p, veces in almacen.por_procesar():
+                intentos[p.enlace] = veces
+                pendientes.append(p)
+            if hasattr(self.adaptador, "ordenar"):
+                pendientes = self.adaptador.ordenar(pendientes)
+            for p in pendientes:
+                try:
+                    self._una(almacen, p, r)
+                except Exception as error:
+                    self._anotar_fallo(almacen, p, intentos[p.enlace] + 1, error)
+                    r["errores"] += 1
+            for caso in almacen.lista("por_revisar"):   # también las que se vincularon antes
+                try:
+                    self.alimentar(almacen, caso["id"])
+                except Exception:
+                    LOG.exception("No se pudo completar el caso #%s con sus fuentes", caso["id"])
+                    r["errores"] += 1
+
+    def _una(self, almacen, p, r):
+        if almacen.existe(p.enlace):   # se cortó justo después de crear el caso
+            return almacen.resolver(p.enlace, "procesada")
+        if p.enlace in self.adaptador.enlaces_bd:
+            r["ya_en_la_bd"] += 1
+            return almacen.resolver(p.enlace, "descartada", "ya_en_la_bd")
+        descarte = self._uno(almacen, p, fecha_publicacion(p.fecha), r)
+        almacen.resolver(p.enlace, "descartada" if descarte else "procesada", descarte or "")
+
+    @staticmethod
+    def _anotar_fallo(almacen, p, intentos, error):
+        clase = clase_de(error)
+        espera = None if clase == "datos" or intentos >= INTENTOS_MAXIMOS else espera_reintento(intentos)
+        almacen.aplazar(p.enlace, intentos, espera, clase, mensaje_de(error))
+        LOG.error("No se pudo procesar %s (intento %d): %s", p.enlace, intentos, mensaje_de(error),
+                  exc_info=error if clase == "inesperado" else None)
+
+    def reintentar(self, estado: str = "fallida", enlace: str | None = None) -> int:
+        """Vuelven a la cola las que fallaron, o las 'descartada' si cambiaron las reglas o el modelo."""
+        if estado not in ("fallida", "descartada"):
+            raise ValueError("Solo se reintentan las fallidas o las descartadas")
+        with self.almacen() as almacen:
+            return almacen.reintentar(estado, enlace)
+
+    def situacion(self) -> dict:
+        """Cómo va la búsqueda, para el front."""
+        with self.almacen() as almacen:
+            ultimo, correcto, recibidas = almacen.ultimo_ciclo(), almacen.ultimo_ciclo("completo"), almacen.recibidas()
+        return dict(ultimo=ultimo, correcto=correcto["inicio"] if correcto else "", espera=self.espera_minutos,
+                    pendientes=recibidas["conteos"].get("pendiente", 0), fallidas=recibidas["conteos"].get("fallida", 0),
+                    con_fallo=recibidas["con_fallo"])
+
+    @property
+    def espera_minutos(self) -> float:
+        return self.cfg.get("ciclo", {}).get("espera_minutos", 5)
+
+    def _uno(self, almacen, p, fecha, r) -> str | None:
+        """Crea el caso, o devuelve por qué se descarta."""
         hallado = self.adaptador.procesar(p, fecha)
         if isinstance(hallado, str):
             r[hallado] += 1
-            return
+            return hallado
         datos, nota = hallado["datos"], hallado["nota"]
         previo = next((c for c in almacen.lista() if c["estado"] != "rechazado" and not c["duplicado_de"]
                        and self.adaptador.mismo_hecho(datos, c["datos"])), None)
@@ -181,7 +245,7 @@ class Automatizacion:
         revisor = str(revisor or "").strip()
         if not revisor:
             raise ValueError("Indica quién confirma el llenado")
-        with self._llenado, _cerrojo(self.base.with_suffix(".llenando")):
+        with self._llenado, self._exclusivo("llenando", ExcelOcupado("Hay otro llenado en curso. Espera a que termine")):
             casos, actual = self.pendientes()
             if not casos:
                 raise ValueError("No hay casos aprobados por escribir")
@@ -190,31 +254,10 @@ class Automatizacion:
             if not self.bd.exists():
                 raise ValueError(f"No existe el Excel: {self.bd}")
             filas = [(c["enlace"], self.adaptador.fila(c["datos"], sin_sufijo(c["enlace"]))) for c in casos]
-            respaldos = self.base.parent / "respaldos_excel"
-            respaldos.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(self.bd, respaldos / f"{self.bd.stem}_{dt.datetime.now():%Y%m%d_%H%M%S}.xlsx")
-            excel_tabla.agregar_filas(self.bd, self.adaptador.hoja, self.adaptador.tabla, filas)
+            self._escribir(self.bd, self.adaptador.hoja, self.adaptador.tabla, filas, self.base.parent / "respaldos_excel")
             with self.almacen() as a:
                 for c in casos:
                     a.estado(c["id"], "exportado")
                     a.anotar(c["id"], revisor, "subido", f"Escrito en {self.bd.name}")
             LOG.info("%d fila(s) escritas en %s; confirmó %s", len(casos), self.bd.name, revisor)
             return len(casos)
-
-
-class _cerrojo:
-    """Impide que dos procesos llenen el Excel a la vez."""
-
-    def __init__(self, ruta: Path):
-        self.ruta = ruta
-
-    def __enter__(self):
-        self.ruta.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            os.close(os.open(self.ruta, os.O_CREAT | os.O_EXCL))
-        except FileExistsError:
-            raise excel_tabla.ExcelOcupado(
-                f"Hay otro llenado en curso. Si no es así, borra {self.ruta}") from None
-
-    def __exit__(self, *_):
-        self.ruta.unlink(missing_ok=True)

@@ -4,8 +4,8 @@ import re
 import unicodedata
 from pathlib import Path
 
-from .lugares import PENDIENTE, Lugares, clave, limpiar
-from .normalizar import legible
+from comun.dominio.lugares import PENDIENTE, Lugares, clave, limpiar
+from comun.dominio.normalizar import legible
 
 DESC = "Desconocido"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
