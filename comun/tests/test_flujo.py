@@ -76,6 +76,11 @@ class FlujoTests(unittest.TestCase):
         excel_tabla.agregar_filas(self.dir / "bd.xlsx", "H", "T", [("https://a.pe/1", {"NOMBRE": "Luis"})])
         self.assertEqual("A1:D3", openpyxl.load_workbook(self.dir / "bd.xlsx")["H"].tables["T"].ref)
 
+    def test_formula_que_la_tabla_no_declara(self):
+        excel_tabla.agregar_filas(self.dir / "bd.xlsx", "H", "T", [("x", {"NOMBRE": excel_tabla.Calculada(5, "2+3")})])
+        self.assertEqual("=2+3", openpyxl.load_workbook(self.dir / "bd.xlsx")["H"]["C3"].value)
+        self.assertEqual(5, openpyxl.load_workbook(self.dir / "bd.xlsx", data_only=True)["H"]["C3"].value)
+
     def test_excel_abierto_no_se_toca(self):
         (self.dir / "~$bd.xlsx").write_text("")
         with self.assertRaises(excel_tabla.ExcelOcupado):

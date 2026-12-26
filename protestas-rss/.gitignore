@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+data/*.joblib
+data/entrenamiento/
+data/respaldos_excel/
+*.xlsx
+*.sqlite3*

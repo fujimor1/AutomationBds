@@ -30,10 +30,11 @@ class ExcelOcupado(Exception):
 class Calculada:
     """Resultado de una columna con fórmula. Se guarda junto a la fórmula para no forzar un recálculo del libro:
     recalcular TEXT(fecha,"yyyy") en un Excel en español cambiaría también las filas antiguas.
-    'valor' puede ser una función que recibe el número de fila."""
+    'valor' puede ser una función que recibe el número de fila. 'formula' (sin "=") solo se usa si la tabla no
+    declara la suya, cuando la escribieron celda por celda."""
 
-    def __init__(self, valor):
-        self.valor = valor
+    def __init__(self, valor, formula=None):
+        self.valor, self.formula = valor, formula
 
 
 def _e(nombre):
@@ -163,6 +164,7 @@ class _Libro:
                 resultado = None
                 if isinstance(valor, Calculada):
                     resultado = valor.valor(self.final) if callable(valor.valor) else valor.valor
+                    formula = formula or valor.formula
                     valor = None
                 elif nombre not in valores and formula:
                     resultado = self.ultimo_resultado(letra)

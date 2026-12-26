@@ -1,5 +1,6 @@
 import re
 import sqlite3
+import sys
 import unittest
 from contextlib import closing
 from dataclasses import replace
@@ -14,6 +15,7 @@ from incidentes_rss.dominio.incidente import Incidente, Motivo, Publicacion, Ubi
 from incidentes_rss.infraestructura.repositorio_sqlite import RepositorioSQLite
 
 PROYECTO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROYECTO.parents[1]))   # donde está front/
 
 
 @unittest.skipUnless(find_spec("fastapi") and (find_spec("httpx") or find_spec("httpx2")),
@@ -22,7 +24,7 @@ class PanelTests(unittest.TestCase):
     def test_unir_incidentes_traslada_fuentes_a_un_registro_exportado(self):
         from fastapi.testclient import TestClient
 
-        from incidentes_rss.web.app import crear_app
+        from front.app import crear_app
 
         fecha = date(2026, 11, 27)
         principal = Incidente("principal", Motivo.ACCIDENTE, fecha,
@@ -82,7 +84,7 @@ class PanelTests(unittest.TestCase):
     def test_panel_aplica_revision_y_consulta_el_agente_sobre_la_misma_fila(self):
         from fastapi.testclient import TestClient
 
-        from incidentes_rss.web.app import crear_app
+        from front.app import crear_app
 
         sitio = "https://prueba.example/primera"
         otra = "https://prueba.example/segunda"
@@ -162,7 +164,7 @@ class PanelTests(unittest.TestCase):
                 "ejemplos": [ejemplos[0]["id"]],
             }
             with patch.dict("os.environ", {"INCIDENTES_WEB_USUARIO": "Ana", "INCIDENTES_WEB_CLAVE": "clave-prueba"}), \
-                    patch("incidentes_rss.web.features.agente.rutas.crear_agente", return_value=agente), \
+                    patch("front.features.agente.rutas.crear_agente", return_value=agente), \
                     TestClient(crear_app(ruta)) as cliente:
                 acceso = ("/incidentes/caso-uno", ("Ana", "clave-prueba"))
                 detalle, auth = acceso

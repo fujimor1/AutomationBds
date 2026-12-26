@@ -1,0 +1,25 @@
+# Ajustes de protestas-rss
+# Copia de la BD con su mismo formato. El original (protestas-rss/BD_RegistroProtestas.xlsx) no se toca.
+bd = "../bds/BD_RegistroProtestas.xlsx"
+modelo = "data/modelo_protestas.joblib"
+hoja = "TABLA_PROTESTAS_PUNTOS"
+base = "data/protestas.sqlite3"
+puerto = 8103
+
+[rss]
+feeds = []
+# Paquete "Grupo Ancash" de RSS.app (las llaves van en RSS_API_KEY y RSS_API_SECRET, nunca aquí).
+bundles = ["_vv3HkItEzKqytLHk"]
+
+[api]
+url = ""        # API de alertas (necesita la variable ALERTAS_API_TOKEN); vacío = no se usa
+
+[ciclo]
+espera_minutos = 5
+
+[busqueda]
+desde = "2026-12-01"
+hasta = "2026-12-31"
+
+[web]
+origenes = []

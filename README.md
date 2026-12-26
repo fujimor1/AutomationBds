@@ -1,20 +1,24 @@
 # AutomationBds
 
-Tres automatizaciones que leen noticias, las clasifican con modelos propios (sin servicios de IA externos), las
+Cuatro automatizaciones que leen noticias, las clasifican con modelos propios (sin servicios de IA externos), las
 muestran en un panel para revisarlas y, solo cuando una persona confirma, las escriben en un Excel.
 
-| Carpeta | Qué registra | Panel | Escribe en |
+Las cuatro se revisan en el mismo front: `front/ENCENDER.bat`, http://127.0.0.1:8000.
+
+| Carpeta | Qué registra | En el front | Escribe en |
 |---|---|---|---|
-| `incidentes/` | Accidentes e incidentes | 8000 | `bds/BD_Incidentes.xlsx` |
-| `homicidios-rss/` | Homicidios en Áncash | 8101 | `bds/BD_Homicidios.xlsx` |
-| `detenciones-rss/` | Detenciones en Áncash | 8102 | `bds/BD_Detenciones.xlsx` |
-| `comun/` | RSS, panel, API y escritura en Excel de homicidios y detenciones | | |
+| `front/` | Las páginas de revisión de las cuatro BD | | |
+| `incidentes/` | Accidentes e incidentes | `/` | `bds/BD_Incidentes.xlsx` |
+| `homicidios-rss/` | Homicidios en Áncash | `/homicidios` | `bds/BD_Homicidios.xlsx` |
+| `detenciones-rss/` | Detenciones en Áncash | `/detenciones` | `bds/BD_Detenciones.xlsx` |
+| `protestas-rss/` | Protestas en Áncash | `/protestas` | `bds/BD_RegistroProtestas.xlsx` |
+| `comun/` | RSS, API y escritura en Excel de homicidios, detenciones y protestas | | |
 
 ## 1. Lo que NO está en el repositorio (cópialo a mano)
 
 | Qué | Dónde va | Para qué |
 |---|---|---|
-| Los tres Excel | `bds/` | La base que se llena y de donde se aprende |
+| Los cuatro Excel | `bds/` | La base que se llena y de donde se aprende |
 | `modelo_delitos.joblib` | `detenciones-rss/data/` | Se puede volver a generar (paso 3) |
 | `modelo_homicidios.joblib` y `data/entrenamiento/` | `homicidios-rss/data/` | Clasificar homicidios |
 | `modelo_accidentes.joblib` | `incidentes/incidentes-rss/data/` | Clasificar incidentes |
@@ -23,12 +27,12 @@ muestran en un panel para revisarlas y, solo cuando una persona confirma, las es
 
 No subas estos archivos: tienen nombres de víctimas y detenidos, o claves. `.gitignore` ya los excluye.
 
-## 2. Requisitos (homicidios y detenciones)
+## 2. Requisitos
 
 Python 3.11 o más nuevo, en Windows:
 
 ```
-pip install scikit-learn==1.9.1 joblib openpyxl lxml
+pip install scikit-learn==1.9.1 joblib openpyxl lxml fastapi jinja2 python-multipart uvicorn
 ```
 
 Un modelo `.joblib` solo abre con la versión de scikit-learn con que se creó.
@@ -58,6 +62,9 @@ python -X utf8 herramientas/entrenar_clasificador.py
 ```
 
 ## 4. Usar
+
+- Revisar: `front/ENCENDER.bat` abre las cuatro BD en http://127.0.0.1:8000. El front muestra y guarda, no busca noticias.
+- Buscar noticias: el `ENCENDER.bat` de cada carpeta, o `python -m <modulo> continuo` si no quieres su panel simple.
 
 - Homicidios y detenciones: `ENCENDER.bat` en su carpeta. Revisa el RSS cada 5 minutos y sirve el panel.
 - Incidentes: `INSTALAR.bat` una vez (pide el token del API) y luego `ENCENDER.bat`.

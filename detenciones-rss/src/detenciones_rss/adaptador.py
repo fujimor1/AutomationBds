@@ -7,6 +7,7 @@ import openpyxl
 from comun import pagina_web
 from comun.excel_tabla import Calculada
 from comun.fuentes import enlace_canonico
+from comun.repetidas import coinciden
 
 from .dominio import extraccion
 from .dominio.delitos import ACTIVOS, PENDIENTE, categorias
@@ -24,6 +25,9 @@ MARCAS = ("Homicidio", "Extorsión", "Hurto", "Robo", "Contrabando", "Receptaci�
 class Detenciones:
     titulo = "Detenciones Áncash"
     hoja, tabla = "DETENCIONES", "Tabla1"
+    # Para el front: qué exige aprobar y qué va debajo del título.
+    obligatorios = {"fecha", "delito", "detenidos", "hombres", "mujeres"}
+    campos_tipo, campos_largos = ("delito",), {"descripcion"}
     campos = [("fecha", "Fecha (AAAA-MM-DD)", None), ("delito", "Delito", [PENDIENTE, *ACTIVOS]),
               ("provincia", "Provincia", None), ("distrito", "Distrito", None), ("banda", "Banda", None),
               ("detenidos", "Detenidos", None), ("hombres", "Hombres", None), ("mujeres", "Mujeres", None),
@@ -98,6 +102,27 @@ class Detenciones:
         return (dias <= 1 and a.get("delito") == b.get("delito") != PENDIENTE
                 and clave(str(a.get("distrito"))) == clave(str(b.get("distrito"))) != clave(PENDIENTE)
                 and str(a.get("detenidos")) == str(b.get("detenidos")))
+
+    # Lo que otra fuente del mismo hecho puede aportar (comun/alimentar.py).
+    bloques = {"delito": ("delito", "palabras"), "detenidos": ("detenidos", "hombres", "mujeres"), "banda": ("banda",),
+               "autoridad": ("autoridad",)}
+    contrastar = ("delito", "detenidos", "banda", "distrito")
+
+    def mejora(self, campo, datos, otro) -> bool:
+        return campo == "autoridad" and datos[campo] == "PNP" != otro[campo]   # "PNP" va cuando no dice la unidad
+
+    def nota_vigente(self, datos, nota) -> str:
+        return " | ".join(p for p in nota.split(" | ") if datos.get("delito") == PENDIENTE or not p.startswith("No es uno de los seis"))
+
+    def posible_repetida(self, a, b) -> bool:
+        """Hasta un día de diferencia, y coincide lo que ambas dicen del delito, el distrito y los detenidos."""
+        def visto(d):
+            return [None if d.get(k) in (None, "", PENDIENTE) else clave(str(d[k])) for k in ("delito", "distrito", "detenidos")]
+        try:
+            dias = abs((dt.date.fromisoformat(a["fecha"]) - dt.date.fromisoformat(b["fecha"])).days)
+        except (KeyError, ValueError):
+            return False
+        return dias <= 1 and coinciden(*zip(visto(a), visto(b)))
 
     def corregir(self, datos, forma):
         for k, _, _ in self.campos:

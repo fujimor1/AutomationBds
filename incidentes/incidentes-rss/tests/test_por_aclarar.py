@@ -1,5 +1,6 @@
 import re
 import sqlite3
+import sys
 import unittest
 from contextlib import closing
 from importlib.util import find_spec
@@ -11,6 +12,7 @@ from incidentes_rss.infraestructura import decisiones
 from incidentes_rss.infraestructura.repositorio_sqlite import RepositorioSQLite
 
 PROYECTO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROYECTO.parents[1]))   # donde está front/
 
 
 @unittest.skipUnless(find_spec("fastapi") and (find_spec("httpx") or find_spec("httpx2")), "Requiere los extras web")
@@ -18,7 +20,7 @@ class PorAclararTests(unittest.TestCase):
     def test_los_tres_botones(self):
         from fastapi.testclient import TestClient
 
-        from incidentes_rss.web.app import crear_app
+        from front.app import crear_app
 
         with TemporaryDirectory(dir=PROYECTO) as carpeta:
             ruta, base = Path(carpeta) / "config.toml", Path(carpeta) / "b.sqlite3"

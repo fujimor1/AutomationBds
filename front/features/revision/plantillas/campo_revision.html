@@ -1,0 +1,99 @@
+{% from "componentes.html" import icono, nombre_revisor %}
+{% set actual = caso.valores[campo] %}
+{% set seleccionado = entrada if campo_abierto == campo else {} %}
+{% set ultima = (caso.historial|selectattr('cambios.' ~ campo, 'defined')|map(attribute='cambios')|first) or {} %}
+{% set pendiente = campo in caso.campos_pendientes %}
+{% if editable %}
+<details class="campo" id="campo-{{ campo }}" {% if campo_abierto == campo %}open{% endif %}>
+  <summary class="fila-campo">
+    <span><strong>{{ etiqueta }}</strong>
+      {% if pendiente or campo in caso.provisionales %}<small class="campo-pendiente">Por revisar</small>{% endif %}
+    </span>
+    <span class="valor-campo{% if actual == none %} sin-dato{% endif %}">{{ actual|valor_revision }}
+      {% if campo == 'titulo' and caso.titulo_excel != actual %}<small>En Excel: {{ caso.titulo_excel }}</small>{% endif %}
+      {% if campo == 'coordenadas' and actual %}<small>{{ precisiones[actual.precision] or actual.fuente }}</small>{% endif %}
+      {% if caso.tomados and campo in caso.tomados %}<small>Tomado de {{ caso.tomados[campo] }}</small>{% endif %}
+      {% if campo in caso.provisionales %}<small>{{ caso.provisionales[campo] }}</small>{% endif %}
+    </span>
+    <span class="editar-campo">{{ icono('edit-2') }} <span>Corregir</span></span>
+  </summary>
+  <div class="editor">
+    {% if error and campo_abierto == campo %}<div class="alerta alerta-error" role="alert">{{ error }}</div>{% endif %}
+    {% if pendiente and ultima.get(campo) %}<p class="editor-observacion">Observación guardada · {{ ultima[campo].motivo }}</p>{% endif %}
+    {% if con_agente %}
+    <form method="post" class="consulta-ia" action="{{ ruta('sugerencia_campo', identificador=caso.incidente, campo=campo) }}"
+          hx-post="{{ ruta('sugerencia_campo', identificador=caso.incidente, campo=campo) }}"
+          hx-target="#sugerencia-{{ campo }}" hx-swap="innerHTML" hx-indicator="#carga-{{ campo }}" hx-disabled-elt="find button">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ caso.version }}">
+      <button class="boton boton-agente boton-mini" type="submit">{{ icono('sparkling-2') }} Sugerir con IA</button>
+      <span id="carga-{{ campo }}" class="indicador-carga" role="status">Consultando fuentes…</span>
+    </form>
+    {% endif %}
+    <div id="sugerencia-{{ campo }}" aria-live="polite">
+      {% set propuesta_campo = caso.sugerencias.get(campo) %}{% include "sugerencia.html" %}
+    </div>
+    <form method="post" class="formulario formulario-campo" data-editor action="{{ ruta('corregir_campo', identificador=caso.incidente, campo=campo) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ caso.version }}">
+      <div class="par-controles">
+        <label class="control"><span>Motivo de la corrección</span>
+          {% set motivo_previo = seleccionado.get('motivo') or (ultima.get(campo) or {}).get('motivo', '') %}
+          <select name="motivo" required data-motivo>
+            <option value="">Selecciona un motivo</option>
+            {% for motivo in caso.motivos_por_campo[campo] %}
+            <option value="{{ motivo }}" {% if motivo == motivo_previo %}selected{% endif %}>{{ motivo }}</option>
+            {% endfor %}
+            <option value="otro" {% if motivo_previo and motivo_previo not in caso.motivos_por_campo[campo] %}selected{% endif %}>Otro motivo</option>
+          </select>
+        </label>
+        <label class="control"><span>Resolución</span>
+          {% set modo = seleccionado.get('modo', 'valor') %}
+          <select name="modo" data-modo>
+            <option value="valor" {% if modo == 'valor' %}selected{% endif %}>Guardar un valor corregido</option>
+            {% if campo not in campos_obligatorios %}<option value="vacio" {% if modo == 'vacio' %}selected{% endif %}>Dejar sin confirmar</option>{% endif %}
+            <option value="revisar" {% if modo == 'revisar' %}selected{% endif %}>Marcar como por resolver</option>
+          </select>
+        </label>
+      </div>
+      <label class="control" data-otro><span>Describe qué falló</span><input name="otro_motivo" maxlength="600"
+             value="{{ seleccionado.get('otro_motivo', motivo_previo if motivo_previo not in caso.motivos_por_campo[campo] and motivo_previo != 'otro' else '') }}"></label>
+      <div class="valores-editor" data-valores>
+      {% if campo == 'coordenadas' %}
+        <div class="par-controles">
+          <label class="control"><span>Latitud</span><input name="latitud" inputmode="decimal" value="{{ seleccionado.get('latitud', '') }}" placeholder="-9.000000"></label>
+          <label class="control"><span>Longitud</span><input name="longitud" inputmode="decimal" value="{{ seleccionado.get('longitud', '') }}" placeholder="-77.000000"></label>
+          <label class="control"><span>Fuente del punto</span><input name="fuente_coordenadas" maxlength="500" value="{{ seleccionado.get('fuente_coordenadas', '') }}"></label>
+          {% if modulo.clave == 'incidentes' %}<label class="control"><span>Precisión</span><select name="precision">
+            {% for clave, precision in precisiones.items() %}<option value="{{ clave }}" {% if seleccionado.get('precision') == clave %}selected{% endif %}>{{ precision }}</option>{% endfor %}
+          </select></label>{% endif %}
+        </div>
+      {% elif opciones_campo.get(campo) %}
+        <label class="control"><span>Valor corregido</span><select name="valor">
+          <option value="">{{ 'Selecciona un tipo' if modulo.clave == 'incidentes' else 'Selecciona una opción' }}</option>{% for valor, nombre in opciones_campo[campo] %}
+          <option value="{{ valor }}" {% if seleccionado.get('valor') == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select></label>
+      {% elif campo in campos_largos %}
+        <label class="control"><span>Valor corregido</span><textarea name="valor" rows="4" maxlength="3000">{{ seleccionado.get('valor') or actual or '' }}</textarea></label>
+      {% else %}
+        <label class="control"><span>Valor corregido</span><input name="valor" {% if campo == 'fecha' %}type="date"{% else %}maxlength="400"{% endif %}
+               value="{{ seleccionado.get('valor', '') }}"></label>
+      {% endif %}
+      </div>
+      {% if caso.fuentes %}
+      <details class="evidencia-editor" data-evidencia {% if seleccionado.get('evidencia') or seleccionado.get('enlace') %}open{% endif %}>
+        <summary>Adjuntar evidencia</summary>
+        <label class="control"><span>Fuente vinculada</span><select name="enlace">
+          <option value="">Selecciona una fuente</option>{% for fuente in caso.fuentes %}
+          <option value="{{ fuente.enlace }}" {% if seleccionado.get('enlace') == fuente.enlace %}selected{% endif %}>{{ fuente.fuente or fuente.enlace }}</option>{% endfor %}
+        </select></label>
+        <label class="control"><span>Cita de la fuente</span><textarea name="evidencia" rows="2" maxlength="1500">{{ seleccionado.get('evidencia', '') }}</textarea></label>
+      </details>
+      {% endif %}
+      {{ nombre_revisor(revisor_web, seleccionado.get('revisor', '')) }}
+      <div class="acciones-editor"><button class="boton boton-primario" type="submit">{{ icono('check') }} Guardar corrección</button></div>
+    </form>
+  </div>
+</details>
+{% else %}
+<div class="fila-campo campo-lectura"><strong>{{ etiqueta }}</strong>
+  <span class="valor-campo">{{ (caso.titulo_excel if campo == 'titulo' and not caso.exportado else actual)|valor_revision }}</span></div>
+{% endif %}

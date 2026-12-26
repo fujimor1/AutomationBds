@@ -44,6 +44,9 @@ def main():
                     and not any(fnmatch(ruta.name, p) for p in ARCHIVOS_FUERA)
                     and not relativa.parts[-1].endswith(".egg-info")):
                 agregar(ruta, "incidentes-rss/" + relativa.as_posix())
+        for ruta in (RAIZ.parent / "front").rglob("*"):
+            if ruta.is_file() and not {"__pycache__", "tests"} & set(ruta.parts):
+                agregar(ruta, "front/" + ruta.relative_to(RAIZ.parent / "front").as_posix())
         agregar(copia, "incidentes-rss/data/incidentes.sqlite3")
         agregar(RAIZ / "BD_Incidentes.xlsx", "BD_Incidentes.xlsx")
         for ruta in PYTHON.rglob("*"):

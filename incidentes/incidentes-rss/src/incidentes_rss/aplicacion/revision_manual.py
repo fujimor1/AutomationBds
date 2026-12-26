@@ -118,6 +118,8 @@ class RevisarIncidente:
         if caso["version"] != version or caso["exportado"] or caso["estado"] == "descartado":
             raise ValueError("El incidente ya cambió o está cerrado. Carga su estado actual")
         anterior = caso["incidente"]
+        if "modulo" in anterior.detalles:
+            raise ValueError(f"Este registro se corrige en la BD de {anterior.detalles['modulo']}")
         if (anterior.motivo == Motivo.ACCIDENTE and caso["estado"] == "aprobado"
                 and accion == "aprobar" and not campos):
             return version

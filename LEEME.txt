@@ -1,10 +1,12 @@
 AutomatizacionBDs
 
 bds\              Los Excel donde escriben las automatizaciones. Cierralos antes de llenar.
+front\            Las paginas de las cuatro BD. ENCENDER.bat  ->  http://127.0.0.1:8000
 comun\            Parte compartida por homicidios y detenciones (RSS, panel, API, escritura en Excel).
 incidentes\       Accidentes e incidentes. Primero INSTALAR.bat, luego ENCENDER.bat  (panel: puerto 8000)
 homicidios-rss\   ENCENDER.bat  ->  http://127.0.0.1:8101
 detenciones-rss\  ENCENDER.bat  ->  http://127.0.0.1:8102
+protestas-rss\    ENCENDER.bat  ->  http://127.0.0.1:8103
 
 Homicidios y detenciones usan el Python instalado en esta PC.
 

@@ -1,0 +1,111 @@
+{% from "componentes.html" import icono, insignia, vacio, controles_paginas %}
+{% macro ultima_actualizacion(fila) %}
+  {% set fecha = fila.actualizado_en or fila.revisado_en %}
+  {% if fecha %}
+    <time datetime="{{ fecha }}">{{ fecha|fecha_hora }}</time>
+    {% if not fila.actualizado_en %}<small>Última revisión</small>{% endif %}
+  {% else %}<span aria-label="Sin hora registrada">—</span>{% endif %}
+{% endmacro %}
+<div id="resultados" aria-live="polite">
+  {% if aviso %}<p class="metadatos" role="status"><strong>{{ aviso }}</strong></p>{% endif %}
+  {% if error %}<p class="metadatos" role="alert"><strong>{{ error }}</strong></p>{% endif %}
+  {% if ultimo_ciclo %}
+  <p class="metadatos">
+    Último ciclo RSS · <time datetime="{{ ultimo_ciclo.inicio }}">{{ ultimo_ciclo.inicio|fecha_hora }}</time> (Lima) ·
+    {{ {'en_curso': 'En curso', 'completo': 'Completado', 'incompleto': 'Incompleto',
+         'interrumpido': 'Interrumpido'}[ultimo_ciclo.estado] }}
+  </p>
+  {% endif %}
+  <nav class="pestanas" aria-label="Filtrar por estado">
+    {% for valor, etiqueta in [('', 'Todos'), ('pendiente', 'Pendientes'), ('requiere_correccion', 'En corrección'),
+                               ('aprobado', 'Aprobados'), ('subido', 'Exportados'),
+                               ('por_aclarar', 'Por aclarar')] %}
+    <a href="{{ enlace(filtro=valor) }}" {% if estado == valor %}class="activo" aria-current="page"{% endif %}>{{ etiqueta }}</a>
+    {% if valor == 'por_aclarar' and cantidad_por_aclarar %}<span class="contador-noticias"
+      aria-label="{{ cantidad_por_aclarar }} {{ 'noticia' if cantidad_por_aclarar == 1 else 'noticias' }} por aclarar">{{ cantidad_por_aclarar }}</span>{% endif %}
+    {% endfor %}
+  </nav>
+  {% if filas and estado == 'por_aclarar' %}
+  <div class="desborde-tabla">
+    <table class="tabla tabla-aclarar" aria-label="Noticias por aclarar" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Noticia</th>
+        <th scope="col" role="columnheader" title="Hora de Lima">Última actualización</th></tr></thead>
+      <tbody role="rowgroup">
+      {% for noticia in filas %}
+        <tr role="row">
+          <td role="cell">
+            {% if noticia.enlace|enlace_externo %}
+            <a class="enlace-titulo" href="{{ noticia.enlace|enlace_externo }}" target="_blank" rel="noopener noreferrer">{{ noticia.titulo }} {{ icono('external-link') }}</a>
+            {% else %}<strong>{{ noticia.titulo }}</strong>{% endif %}
+            <small>{{ noticia.fuente }}{% if noticia.publicada %} · Publicado {{ noticia.publicada|fecha_breve }}{% endif %}</small>
+            <p>{{ noticia.motivo or 'Faltan datos para identificar ' ~ modulo.el ~ ' ' ~ modulo.hecho ~ '.' }}</p>
+            {% for id in noticia.posibles_duplicados %}
+            <a class="enlace-texto" href="{{ ruta('ver_incidente', identificador=id) }}">Revisar posible coincidencia {{ loop.index }}</a>
+            {% endfor %}
+            <details><summary>Decidir qué es</summary>
+              <form method="post" action="{{ ruta('resolver_noticia') }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="{{ 'caso' if noticia.id is defined else 'enlace' }}" value="{{ noticia.id if noticia.id is defined else noticia.enlace }}">
+                {% if not revisor_web %}<p><label>Tu nombre <input type="text" name="revisor" required maxlength="100" autocomplete="name"></label></p>{% endif %}
+                <p><label>Ya está registrado como
+                  <select name="incidente">
+                    <option value="">Elige {{ modulo.un }} {{ modulo.singular }}…</option>
+                    {% for i in abiertos %}
+                    <option value="{{ i.id }}"{% if i.id in noticia.posibles_duplicados %} selected{% endif %}>{{ i.fecha|fecha_breve }} · {{ i.distrito or i.provincia or 'Áncash' }} · {{ i.titulo|truncate(70) }}</option>
+                    {% endfor %}
+                  </select></label>
+                  <button class="boton boton-primario boton-mini" type="submit" name="accion" value="ya_registrada">Es el mismo hecho</button></p>
+                <p><button class="boton boton-mini" type="submit" name="accion" value="registrar">Es {{ modulo.un }} {{ modulo.hecho }} {{ modulo.nuevo }}</button>
+                  <button class="boton boton-peligro boton-mini" type="submit" name="accion" value="{{ 'no_es_accidente' if modulo.clave == 'incidentes' else 'no_es' }}">{{ modulo.no_es }}</button>
+                  {%- if noticia.en_bd %} <button class="boton boton-mini" type="submit" name="accion" value="ya_en_excel">Ya está en el Excel</button>{% endif %}</p>
+              </form>
+            </details>
+            {% if noticia.actividad %}
+            <details><summary>Ver evolución</summary>
+              {% with eventos=noticia.actividad %}{% include "actividad_noticia.html" %}{% endwith %}
+            </details>
+            {% endif %}
+          </td>
+          <td role="cell" class="col-actualizacion">{{ ultima_actualizacion(noticia) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif filas %}
+  <div class="desborde-tabla">
+    <table class="tabla tabla-incidentes" aria-label="{{ modulo.nombre }}" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{{ modulo.singular|capitalize }}</th><th scope="col" role="columnheader">Ubicación</th>
+        <th scope="col" role="columnheader" aria-sort="ascending">Fecha del hecho</th><th scope="col" role="columnheader" title="Hora de Lima">Última actualización</th>
+        <th scope="col" role="columnheader">Estado de revisión</th><th scope="col" role="columnheader" class="col-fuentes">Fuentes</th></tr></thead>
+      <tbody role="rowgroup">
+      {% for fila in filas %}
+        <tr role="row">
+          <td role="cell"><a class="enlace-titulo" href="{{ ruta('ver_incidente', identificador=fila.id) }}">{{ fila.titulo }}</a>
+            <small>{{ fila.motivo|capitalize if fila.motivo is defined else fila.tipo }}{% if fila.modulo %} · Se revisa en {{ fila.modulo|capitalize }}{% endif %}</small>
+            {%- if fila.repetidas %}
+            <small class="aviso-repetida">Posible repetida del caso #{{ fila.repetidas|join(', #') }}</small>{% endif %}
+          </td>
+          <td role="cell" class="col-ubicacion"><span class="icono-movil">{{ icono('map-pin-2') }}</span>{{ fila.departamento or 'PENDIENTE' }}
+            <small>Provincia: {{ fila.provincia or 'PENDIENTE' }} · Distrito: {{ fila.distrito or 'PENDIENTE' }}</small></td>
+          <td role="cell" class="fecha-tabla"><span class="icono-movil">{{ icono('calendar-2') }}</span>
+            {% if fila.fecha_publicacion %}Sin fecha del hecho<small>Publicado {{ fila.fecha|fecha_breve }}</small>
+            {% else %}<time datetime="{{ fila.fecha }}">{{ fila.fecha|fecha_breve }}</time>{% endif %}</td>
+          <td role="cell" class="col-actualizacion">{{ ultima_actualizacion(fila) }}</td>
+          <td role="cell" class="col-estado">{{ insignia(fila.estado, estados) }}</td>
+          <td role="cell" class="col-fuentes"><span class="fuentes-conteo">{{ icono('links') }} {{ fila.fuentes }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {% if q %}
+      {{ vacio('search', 'Sin resultados para estos filtros', 'Prueba con otro título o ubicación.') }}
+    {% else %}
+      {{ vacio('inbox', 'No hay ' ~ modulo.plural ~ ' en esta vista', 'Los registros aparecerán aquí cuando estén disponibles.') }}
+    {% endif %}
+  {% endif %}
+  {{ controles_paginas(paginas, enlace) }}
+</div>
+{% if fragmento %}{% include "bandeja_metricas.html" %}{% endif %}

@@ -1,5 +1,6 @@
 """Lo propio de homicidios; el resto del flujo está en comun/."""
 import datetime as dt
+import re
 from pathlib import Path
 
 from comun import pagina_web
@@ -12,11 +13,15 @@ from .infraestructura.clasificador import ClasificadorHomicidios
 from .infraestructura.geocodificar import Geocodificador
 
 DESC = "Desconocido"
+VARIAS = re.compile(r"\b(doble|triple) (homicidio|asesinato|crimen)|\b(dos|tres|cuatro|cinco|[2-9]) (personas |hombres |mujeres |jovenes |sujetos )?"
+                    r"(muert[oa]s|fallecid[oa]s|asesinad[oa]s|acribillad[oa]s|baleados y muertos)|"
+                    r"\b(asesinan?|matan?|acribillan?|mataron|asesinaron) a (dos|tres|cuatro|cinco|[2-9])\b")
 
 
 class Homicidios:
     titulo = "Homicidios Áncash"
     hoja, tabla = excel.HOJA, excel.TABLA
+    campos_tipo = ("nombre_com",)   # lo que el front muestra debajo del título
     campos = [(k, t, o) for k, t, o in (
         ("fecha", "Fecha (AAAA-MM-DD)", None), ("hora", "Hora (HH:MM)", None), ("horario", "Horario", None),
         ("nombre_com", "Nombre completo", None), ("nombre", "Nombre", None), ("apellido", "Apellido", None),
@@ -70,11 +75,46 @@ class Homicidios:
             notas.append("El modelo duda: confirma que sea homicidio")
         if zona != "si":
             notas.append("No se reconoce el lugar: confirma que sea de Áncash")
+        if VARIAS.search(extraccion.sin_tildes(p.texto).lower()):
+            notas.append("La noticia habla de más de una víctima: agrega las otras, una por fila")
         return dict(datos=datos, probabilidad=veredicto["probabilidad"], decision=veredicto["decision"],
                     nota=" | ".join(notas))
 
     def mismo_hecho(self, a, b):
         return duplicados.mismo_hecho(a, b)
+
+    # Lo que otra fuente del mismo hecho puede aportar (comun/alimentar.py).
+    bloques = {"fecha": ("fecha", "nota_fecha"), "nombre_com": ("nombre_com", "nombre", "apellido"), "sexo": ("sexo",),
+               "edad": ("edad", "grupo_etario"), "hora": ("hora", "hora_fuente", "horario"), "horario": ("horario",),
+               "nacionalidad": ("nacionalidad",), "movil": ("movil",)}
+    contrastar = ("nombre_com", "sexo", "edad", "hora", "movil", "distrito")
+
+    def mejora(self, campo, datos, otro) -> bool:
+        if campo == "fecha":   # una fecha dicha en la nota frente a la del día de publicación
+            asumida = "deducida: día de publicación"
+            return datos.get("nota_fecha") == asumida and otro.get("nota_fecha") not in (None, "", asumida)
+        if campo == "nombre_com":   # "Luis" frente a "Luis Paz Soto"
+            return duplicados.nombre_incompleto(datos[campo], otro[campo])
+        return campo == "nacionalidad" and datos[campo] == "Perú" != otro[campo]   # "Perú" va cuando no la dice
+
+    def distinto(self, campo, a, b) -> bool:
+        if campo == "nombre_com":
+            return not duplicados.mismo_nombre(a, b)
+        return str(a).strip().lower() != str(b).strip().lower()
+
+    def otra_victima(self, datos) -> dict:
+        """Mismo hecho, otra persona: se conservan la fecha, la hora y el lugar."""
+        datos.update({k: DESC for k in ("nombre_com", "nombre", "apellido", "sexo", "edad", "grupo_etario", "nacionalidad")})
+        datos.pop("de_fuentes", None)
+        return datos
+
+    def para_incidentes(self, datos, titulo) -> dict:
+        """En Incidentes el título de un homicidio es el nombre de la víctima, si se sabe."""
+        nombre = datos.get("nombre_com") or DESC
+        return dict(titulo=titulo if nombre == DESC else nombre, persona=nombre)
+
+    def posible_repetida(self, a, b) -> bool:
+        return duplicados.posible_repetida(a, b)
 
     def corregir(self, datos, forma):
         for k, _, _ in self.campos:

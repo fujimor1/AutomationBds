@@ -9,8 +9,12 @@ Cada proyecto entrega un 'adaptador' con lo suyo:
   corregir(datos, formulario)     aplica lo escrito en el panel
   validar(datos)                  -> mensaje de error o ""
   fila(datos, enlace)             -> {columna del Excel: valor}
+Y, si le hace falta:
+  ordenar(publicaciones)          en qué orden se procesan
+  bloques, contrastar, falta, mejora, tras_alimentar   qué puede aportar otra fuente (ver alimentar.py)
 """
 import collections
+import copy
 import datetime as dt
 import hashlib
 import json
@@ -20,8 +24,8 @@ import shutil
 import threading
 from pathlib import Path
 
-from . import excel_tabla, fuentes
-from .almacen import ESTADOS, Almacen
+from . import alimentar, excel_tabla, fuentes
+from .almacen import ESTADOS, Almacen, sin_sufijo
 
 LOG = logging.getLogger(__name__)
 
@@ -44,26 +48,43 @@ class Automatizacion:
 
     def consultar(self, publicaciones=None) -> dict:
         with self._consulta:
-            self.adaptador.preparar(self.bd)
-            desde, hasta = self.ventana()
-            r = collections.Counter(leidas=0, nuevas=0)
             with self.almacen() as almacen:
-                for p in fuentes.configuradas(self.cfg) if publicaciones is None else publicaciones:
-                    r["leidas"] += 1
-                    fecha = fuentes.fecha_publicacion(p.fecha)
-                    if not desde <= fecha.date() <= hasta:
-                        r["fuera_de_fechas"] += 1
-                    elif not p.enlace or almacen.existe(p.enlace):
-                        r["repetidas"] += 1
-                    elif p.enlace in self.adaptador.enlaces_bd:
-                        r["ya_en_la_bd"] += 1
-                    else:
-                        try:
-                            self._uno(almacen, p, fecha, r)
-                        except Exception:
-                            LOG.exception("No se pudo procesar %s", p.enlace)
-                            r["errores"] += 1
-            return dict(r)
+                ciclo = almacen.iniciar_ciclo()
+            estado = "incompleto"
+            try:
+                r = self._consultar(publicaciones)
+                estado = "incompleto" if r.get("errores") else "completo"
+                return r
+            finally:
+                with self.almacen() as almacen:
+                    almacen.terminar_ciclo(ciclo, estado)
+
+    def _consultar(self, publicaciones) -> dict:
+        self.adaptador.preparar(self.bd)
+        desde, hasta = self.ventana()
+        r = collections.Counter(leidas=0, nuevas=0)
+        publicaciones = fuentes.configuradas(self.cfg) if publicaciones is None else publicaciones
+        if hasattr(self.adaptador, "ordenar"):
+            publicaciones = self.adaptador.ordenar(publicaciones)
+        with self.almacen() as almacen:
+            for p in publicaciones:
+                r["leidas"] += 1
+                fecha = fuentes.fecha_publicacion(p.fecha)
+                if not desde <= fecha.date() <= hasta:
+                    r["fuera_de_fechas"] += 1
+                elif not p.enlace or almacen.existe(p.enlace):
+                    r["repetidas"] += 1
+                elif p.enlace in self.adaptador.enlaces_bd:
+                    r["ya_en_la_bd"] += 1
+                else:
+                    try:
+                        self._uno(almacen, p, fecha, r)
+                    except Exception:
+                        LOG.exception("No se pudo procesar %s", p.enlace)
+                        r["errores"] += 1
+            for caso in almacen.lista("por_revisar"):   # también las que se vincularon antes
+                self.alimentar(almacen, caso["id"])
+        return dict(r)
 
     def _uno(self, almacen, p, fecha, r):
         hallado = self.adaptador.procesar(p, fecha)
@@ -82,6 +103,38 @@ class Automatizacion:
         almacen.agregar(p, hallado["probabilidad"], hallado["decision"], datos, estado,
                         previo["id"] if previo else None, nota)
         r["duplicados" if estado == "duplicado" else "nuevas"] += 1
+        if previo:
+            self.alimentar(almacen, previo["id"])
+
+    def alimentar(self, almacen, id_: int, quitar=()) -> None:
+        """El caso toma de sus fuentes lo que le falta. 'quitar': enlaces que ya no son fuentes suyas."""
+        caso = almacen.uno(id_)
+        if caso["estado"] != "por_revisar":   # lo aprobado o escrito en el Excel no cambia solo
+            return
+        tocados = {k for e in almacen.historial(id_) if e["revisor"] for k in e["cambios"]}
+        antes, datos = caso["datos"], copy.deepcopy(caso["datos"])
+        if quitar:
+            alimentar.devolver(self.adaptador, datos, quitar, tocados)
+        alimentar.alimentar(self.adaptador, datos, almacen.fuentes(id_), tocados)
+        if datos == antes:
+            return
+        almacen.guardar_datos(id_, datos)
+        cambios = self._cambios(antes, datos)
+        for campo, cambio in cambios.items():
+            dato = next((v for k, v in (datos.get("de_fuentes") or {}).items() if k == campo or campo in v["antes"]), None)
+            cambio.update(fuente=dato["fuente"] if dato else "")
+        if cambios:
+            almacen.anotar(id_, "", "", "Datos actualizados", cambios)
+
+    def _cambios(self, antes, despues) -> dict:
+        def valores(d):
+            v = {k: d.get(k) for k, *_ in self.adaptador.campos if k not in ("latitud", "longitud")}
+            if d.get("latitud") is not None and d.get("longitud") is not None:
+                v["coordenadas"] = dict(latitud=float(d["latitud"]), longitud=float(d["longitud"]), precision="punto",
+                                        fuente=d.get("origen") or d.get("precision_coordenadas") or "")
+            return v
+        a, b = valores(antes), valores(despues)
+        return {k: dict(antes=a.get(k), despues=b.get(k)) for k in {**a, **b} if a.get(k) != b.get(k)}
 
     def resumen(self) -> dict:
         with self.almacen() as a:
@@ -97,13 +150,17 @@ class Automatizacion:
                 return "Ya se escribió en el Excel; no se puede cambiar"
             if estado and estado not in ("aprobado", "rechazado", "por_revisar"):
                 return "Estado no válido"
-            datos = caso["datos"]
+            datos, antes = caso["datos"], copy.deepcopy(caso["datos"])
             if cambios:
                 try:
                     self.adaptador.corregir(datos, cambios)
                 except ValueError as error:
                     return f"Valor no válido: {error}"
                 almacen.guardar_datos(id_, datos)
+                if tocados := self._cambios(antes, datos):   # para que las fuentes no lo pisen después
+                    almacen.anotar(id_, "Panel del módulo", "requiere_correccion", "", {
+                        k: dict(motivo="Corregido en el panel del módulo", enlace="", evidencia="", resuelto=True,
+                                anterior=c["antes"], posterior=c["despues"]) for k, c in tocados.items()})
             if estado == "aprobado" and (error := self.adaptador.validar(datos)):
                 return error
             if estado:
@@ -132,7 +189,7 @@ class Automatizacion:
                 raise ValueError("La lista cambió. Revísala y confirma de nuevo")
             if not self.bd.exists():
                 raise ValueError(f"No existe el Excel: {self.bd}")
-            filas = [(c["enlace"], self.adaptador.fila(c["datos"], c["enlace"])) for c in casos]
+            filas = [(c["enlace"], self.adaptador.fila(c["datos"], sin_sufijo(c["enlace"]))) for c in casos]
             respaldos = self.base.parent / "respaldos_excel"
             respaldos.mkdir(parents=True, exist_ok=True)
             shutil.copy2(self.bd, respaldos / f"{self.bd.stem}_{dt.datetime.now():%Y%m%d_%H%M%S}.xlsx")
@@ -140,6 +197,7 @@ class Automatizacion:
             with self.almacen() as a:
                 for c in casos:
                     a.estado(c["id"], "exportado")
+                    a.anotar(c["id"], revisor, "subido", f"Escrito en {self.bd.name}")
             LOG.info("%d fila(s) escritas en %s; confirmó %s", len(casos), self.bd.name, revisor)
             return len(casos)
 

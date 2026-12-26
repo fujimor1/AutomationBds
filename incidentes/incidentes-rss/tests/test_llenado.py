@@ -1,6 +1,7 @@
 import re
 import shutil
 import sqlite3
+import sys
 import unittest
 from contextlib import closing
 from datetime import date
@@ -13,6 +14,7 @@ from incidentes_rss.infraestructura.exportador_excel import ExportadorExcel
 from incidentes_rss.infraestructura.repositorio_sqlite import RepositorioSQLite
 
 PROYECTO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROYECTO.parents[1]))   # donde está front/
 MUESTRA = PROYECTO / "BD_Incidentes_pruebas.xlsx"
 
 
@@ -22,7 +24,7 @@ class LlenadoTests(unittest.TestCase):
     def test_solo_escribe_tras_confirmar(self):
         from fastapi.testclient import TestClient
 
-        from incidentes_rss.web.app import crear_app
+        from front.app import crear_app
 
         with TemporaryDirectory(dir=PROYECTO) as carpeta:
             ruta, base, excel = (Path(carpeta) / n for n in ("config.toml", "b.sqlite3", "p.xlsx"))

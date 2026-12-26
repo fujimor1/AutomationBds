@@ -32,6 +32,35 @@ def mismo_hecho(a, b):
     return dias <= 1 and mismo_sitio and sexo_ok and edad_compat and (edad_ok or mismo_lugar)
 
 
+def nombre_incompleto(a, b) -> bool:
+    return bool(_tokens(a)) and _tokens(a) < _tokens(b)
+
+
+def mismo_nombre(a, b) -> bool:
+    ta, tb = _tokens(a), _tokens(b)
+    return ta <= tb or tb <= ta
+
+
+def posible_repetida(a, b) -> bool:
+    """Hasta dos días de diferencia y nada se contradice, pero falta el nombre, la edad o el lugar para asegurarlo."""
+    try:
+        dias = abs((dt.date.fromisoformat(a["fecha"]) - dt.date.fromisoformat(b["fecha"])).days)
+    except (KeyError, ValueError):
+        return False
+    ta, tb = _tokens(a.get("nombre_com")), _tokens(b.get("nombre_com"))
+    if dias > 2 or (ta and tb and not (ta <= tb or tb <= ta)):   # "Luis" y "Luis Paz" sí podrían ser la misma persona
+        return False
+
+    def visto(d, campo):
+        valor = sin_tildes(str(d.get(campo) or "")).strip().lower()
+        return None if valor in ("", "desconocido", "pendiente") else valor
+    pares = {k: (visto(a, k), visto(b, k)) for k in ("sexo", "edad", "provincia", "distrito")}
+    if any(None not in par and par[0] != par[1] for par in pares.values()):
+        return False
+    # Hace falta algo en común además de la fecha: el distrito, la edad o parte del nombre.
+    return bool(ta and tb) or any(None not in pares[k] for k in ("distrito", "edad"))
+
+
 CAMPOS = ["nombre_com", "sexo", "edad", "nacionalidad", "hora", "lugar", "movil", "distrito"]
 
 

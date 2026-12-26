@@ -1,0 +1,63 @@
+{% from "componentes.html" import icono %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
+  <meta name="theme-color" content="#0d1221">
+  <link rel="icon" type="image/png" href="{{ url_for('estatico', path='marca.png').path }}">
+  <title>{% block titulo %}ABD{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('estatico', path='vendor/remixicon.css').path }}">
+  <link rel="stylesheet" href="{{ url_for('estatico', path='panel.css').path }}">
+  <script src="{{ url_for('estatico', path='vendor/htmx.min.js').path }}" defer></script>
+  <script src="{{ url_for('estatico', path='panel.js').path }}" defer></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Ir al contenido</a>
+  <div class="aplicacion">
+    <aside class="lateral" id="navegacion">
+      <a class="marca" href="/">
+        <span class="marca-icono">{{ icono('pulse') }}</span>
+        <span><strong>ABD<span>.</span></strong><small>Centro de revisión</small></span>
+      </a>
+      <nav class="menu" aria-label="Bases de datos">
+        {% for m in modulos %}
+        <a href="{{ m.ruta }}" class="menu-enlace{% if modulo.clave == m.clave %} activo{% endif %}" title="{{ m.nombre }}"
+           {% if modulo.clave == m.clave %}aria-current="true"{% endif %}>{{ icono(m.icono) }}<span>{{ m.nombre }}</span></a>
+        {% endfor %}
+      </nav>
+            <nav class="menu menu-modulo" aria-label="{{ modulo.nombre }}">
+        {% for clave, pagina, simbolo, etiqueta in [
+          ('bandeja', 'bandeja', 'layout-grid', 'Centro de revisión'),
+          ('historial', 'historial', 'history', 'Historial'),
+          ('agente', 'agente', 'sparkling-2', 'Agente IA')
+        ] %}
+        {% if clave != 'agente' or con_agente %}
+        <a href="{{ ruta(pagina) }}" class="menu-enlace{% if seccion == clave %} activo{% endif %}"
+           {% if seccion == clave %}aria-current="page"{% endif %}>
+          {{ icono(simbolo) }}<span>{{ etiqueta }}</span>
+        </a>
+        {% endif %}
+        {% endfor %}
+      </nav>
+      <div class="lateral-pie">
+        {{ icono('database-2') }}
+        <div><strong>Base de {{ modulo.nombre }}</strong><small>{{ revisor_web or 'Panel de operaciones' }}</small></div>
+      </div>
+    </aside>
+    <div class="contenido-app">
+      <header class="barra-superior">
+        <button type="button" class="boton-icono menu-movil" aria-label="Mostrar navegación" aria-expanded="false"
+                aria-controls="navegacion">{{ icono('menu') }}</button>
+        <div class="ruta-actual"><span>{{ 'Operaciones' if modulo.clave == 'incidentes' else modulo.nombre }}</span>
+          <span class="ruta-separador">/</span>
+          <strong>{% block ruta %}Incidentes{% endblock %}</strong>
+        </div>
+        <div class="fecha-superior">{{ icono('calendar-2') }} <time>{{ fecha_actual }}</time><span>Lima</span></div>
+      </header>
+      <main id="contenido" class="pagina">{% block contenido %}{% endblock %}</main>
+    </div>
+  </div>
+</body>
+</html>
