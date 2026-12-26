@@ -4,7 +4,7 @@ import datetime as dt
 import openpyxl
 
 from ..dominio.lugares import clave
-from .clasificador import MOTIVOS
+from ..dominio.motivos import MOTIVOS
 
 
 def filas(ruta, hoja: str) -> list[dict]:

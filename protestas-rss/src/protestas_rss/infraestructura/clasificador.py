@@ -8,9 +8,6 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from ..dominio.reglas import decidir
 from .texto import para_modelo
 
-MOTIVOS = ("Laboral", "Infraestructura", "Justicia", "Política", "Inseguridad Ciudadana", "Educación", "Servicios",
-           "Medioambiente", "Asistencia social")
-
 
 def nuevo_modelo():
     return Pipeline([

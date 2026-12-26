@@ -104,3 +104,12 @@ def ente(texto: str) -> str:
     t = plano(texto)
     hallados = [(m.start(), nombre) for nombre, patron in ENTES.items() if patron and (m := re.search(patron, t))]
     return min(hallados)[1] if hallados else "Ciudadanos"
+
+
+def medir(datos: dict) -> None:
+    datos["puntaje"] = puntaje(datos)
+    datos["impacto"] = impacto(datos["puntaje"])
+
+
+def nota_faltan(faltan) -> str:
+    return "La noticia no dice (va el valor más bajo): " + ", ".join(NOMBRES[k] for k in faltan)

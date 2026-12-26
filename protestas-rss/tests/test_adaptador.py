@@ -5,7 +5,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # donde está comun/
 
 from comun.alimentar import alimentar  # noqa: E402
-from protestas_rss.adaptador import Protestas, palabras  # noqa: E402
+from protestas_rss.adaptador import Protestas  # noqa: E402
+from protestas_rss.dominio.titulos import palabras  # noqa: E402
 
 
 def caso(fecha, texto, distrito="Huaraz", lugar="Huaraz", **mas):
