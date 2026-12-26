@@ -190,11 +190,10 @@ un cambio para evaluar y los ejemplos del historial que lo sustentan.
 
 ## Panel web
 
-Desde `incidentes-rss`, instala el extra web y ejecuta el panel local:
+El panel está en `front/`, en la raíz del proyecto, y lo comparten las cuatro BD (ver `front/README.md`). Desde la raíz:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -e ".[web]"
-.\.venv\Scripts\python.exe -m uvicorn incidentes_rss.web.app:app --host 127.0.0.1 --port 8000
+python -X utf8 -m front
 ```
 
 Abre [el panel local](http://127.0.0.1:8000/). Usa la bandeja para filtrar
@@ -209,8 +208,8 @@ SQLite. El navegador conserva los filtros y las fichas abiertas.
 En este espacio de trabajo, si el entorno se creó sin pip, instala el extra
 con `..\.incident-tools\uv.exe pip install --python .\.venv\Scripts\python.exe -e ".[web]"`.
 
-El panel usa FastAPI, Jinja2 y HTMX. El router en `web/router.py` reúne
-bandeja, revisión y agente. Sus funciones reutilizan los casos de uso de la
+El panel usa FastAPI, Jinja2 y HTMX. El router en `front/router.py` reúne
+bandeja, revisión, agente y las páginas de las otras BD. Sus funciones reutilizan los casos de uso de la
 aplicación Python y el repositorio SQLite que usa la automatización.
 
 Para alojarlo en un servidor, ejecuta Uvicorn detrás de HTTPS y configura

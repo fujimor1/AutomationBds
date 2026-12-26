@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "componentes.html" import icono %}
+{% block titulo %}ABD{% endblock %}
+{% block contenido %}
+<section class="panel error-pagina">
+  <span class="vacio-icono">{{ icono('error-warning') }}</span>
+  <h1>No pudimos completar la acción</h1>
+  <p>{{ mensaje }}</p>
+  <a class="boton boton-primario" href="{{ url_for('bandeja').path }}">Volver a la bandeja</a>
+</section>
+{% endblock %}

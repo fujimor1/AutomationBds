@@ -20,7 +20,7 @@ $dependencias = Join-Path $proyecto '.venv-local\Lib\site-packages'
 if (-not (Test-Path (Join-Path $dependencias 'uvicorn'))) {
     throw 'Faltan los paquetes de Python. Ejecuta INSTALAR.bat.'
 }
-$env:PYTHONPATH = (Join-Path $proyecto 'src') + ';' + $dependencias
+$env:PYTHONPATH = (Join-Path $proyecto 'src') + ';' + $raizFront + ';' + $dependencias
 $env:PYTHONNOUSERSITE = '1'
 Get-ChildItem Env: | Where-Object { $_.Name -match 'API_?(KEY|SECRET)' } |
     ForEach-Object { Remove-Item -LiteralPath "Env:$($_.Name)" }
@@ -57,7 +57,7 @@ try {
 
     $servicios = @{
         ciclo = @('-B', '-X', 'utf8', '-m', 'incidentes_rss', '--config', 'config/automatizacion.toml', '--continuo', '--log', 'logs/rss.log')
-        panel = @('-B', '-X', 'utf8', '-m', 'uvicorn', 'incidentes_rss.web.app:app', '--host', '127.0.0.1', '--port', "$Puerto", '--no-access-log')
+        panel = @('-B', '-X', 'utf8', '-m', 'uvicorn', 'front.app:app', '--host', '127.0.0.1', '--port', "$Puerto", '--no-access-log')
     }
     Escribir-Registro "Supervisor iniciado (PID $PID). Panel en el puerto $Puerto."
     do {

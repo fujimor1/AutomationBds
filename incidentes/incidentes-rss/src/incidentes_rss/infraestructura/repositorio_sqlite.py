@@ -151,6 +151,8 @@ NOTICIAS_EN_DUDA = """
 """
 INCIDENTE_EN_VENTANA = "(:desde IS NULL OR i.fecha BETWEEN :desde AND :hasta)"
 PUBLICACION_EN_VENTANA = "(:desde IS NULL OR fecha_publicada_lima(p.fecha_publicacion) BETWEEN :desde AND :hasta)"
+# Homicidios y protestas que llegaron aprobados de su propia BD (aplicacion/recibir_de_modulo.py).
+DE_MODULO = "json_extract(i.detalles, '$.modulo') IS NOT NULL"
 ESTADO_REVISION = """
     CASE WHEN i.exportado=1 THEN 'subido'
          WHEN i.estado_revision='pendiente' AND i.fecha_publicacion=1 THEN 'requiere_correccion'
@@ -739,6 +741,88 @@ class RepositorioSQLite:
                 (punto.latitud, punto.longitud, punto.fuente, lugar, punto.precision, incidente_id))
             self._cambios_automaticos(incidente_id, antes)
 
+    def candidatos_de(self, incidente_id: str) -> list[tuple[str, dict]]:
+        """Lo que se leyó de cada una de sus fuentes, de la más antigua a la más nueva."""
+        return [(f["enlace"], json.loads(f["candidato"] or "{}")) for f in self.db.execute(
+            "SELECT enlace,candidato FROM publicaciones WHERE incidente_id=? ORDER BY fecha_publicacion,rowid", (incidente_id,))]
+
+    def para_alimentar(self, incidente_id: str) -> tuple[Incidente, Coordenadas | None, set[str]] | None:
+        """El incidente, su punto y los campos que ya corrigió una persona. None si está cerrado o aprobado."""
+        fila = self.db.execute(
+            """SELECT * FROM incidentes WHERE id=? AND exportado=0
+               AND estado_revision IN ('pendiente','requiere_correccion')""", (incidente_id,)).fetchone()
+        if fila is None:
+            return None
+        tocados = {campo for h in self.db.execute("SELECT cambios FROM historial_revision WHERE incidente_id=?", (incidente_id,))
+                   for campo in json.loads(h["cambios"])}
+        incidente = como_incidente(fila)
+        return incidente, como_punto(fila, incidente), tocados
+
+    def aplicar_fuente(self, incidente: Incidente, punto: Coordenadas | None, enlace: str) -> None:
+        detalles, lugar = dict(incidente.detalles), incidente.ubicacion
+        if punto:
+            detalles["precision_coordenadas"] = punto.precision
+        with self.db:
+            antes = self._datos_evolucion(incidente.id)
+            self.db.execute(
+                """UPDATE incidentes SET detalles=?,ubigeo=?,departamento=?,provincia=?,distrito=?,fecha=?,fecha_publicacion=?
+                   WHERE id=? AND exportado=0""",
+                (json.dumps(detalles, ensure_ascii=False), lugar.ubigeo, lugar.departamento, lugar.provincia,
+                 lugar.distrito, incidente.fecha.isoformat(), incidente.fecha_publicacion, incidente.id))
+            if punto:
+                self.db.execute("UPDATE incidentes SET latitud=?,longitud=?,fuente_coordenadas=? WHERE id=?",
+                                (punto.latitud, punto.longitud, punto.fuente, incidente.id))
+            self._cambios_automaticos(incidente.id, antes, enlace=enlace)
+
+    def anotar_diferencia(self, incidente_id: str, enlace: str, detalle: str) -> None:
+        """Una sola vez por noticia y dato."""
+        with self.db:
+            if not self.db.execute("SELECT 1 FROM actividad_noticias WHERE incidente_id=? AND enlace=? AND detalle=?",
+                                   (incidente_id, enlace, detalle)).fetchone():
+                self._actividad("Dato distinto en otra fuente", detalle, incidente_id=incidente_id, enlace=enlace)
+
+    def de_modulo(self, clave: str) -> dict[str, dict]:
+        return {f["id"]: dict(f) for f in self.db.execute(
+            f"SELECT * FROM incidentes i WHERE {DE_MODULO} AND json_extract(i.detalles, '$.modulo')=?", (clave,))}
+
+    def historicos(self, motivo: Motivo) -> list[Incidente]:
+        """Lo que ya estaba escrito en el Excel de Incidentes."""
+        return [como_incidente(f) for f in self.db.execute(
+            "SELECT * FROM incidentes WHERE motivo=? AND id LIKE 'historico-%'", (motivo,))]
+
+    def guardar_de_modulo(self, incidente: Incidente, detalles: dict, punto: Coordenadas | None, estado: str) -> bool:
+        lugar = incidente.ubicacion
+        valores = dict(motivo=incidente.motivo.value, fecha=incidente.fecha.isoformat(), fecha_publicacion=0, ubigeo=lugar.ubigeo,
+                       departamento=lugar.departamento, provincia=lugar.provincia, distrito=lugar.distrito,
+                       titulo=incidente.titulo, enlace=incidente.enlace, detalles=json.dumps(detalles, ensure_ascii=False),
+                       latitud=punto.latitud if punto else None, longitud=punto.longitud if punto else None,
+                       fuente_coordenadas=punto.fuente if punto else None, estado_revision=estado)
+        with self.db:
+            previo = self.db.execute("SELECT * FROM incidentes WHERE id=?", (incidente.id,)).fetchone()
+            if previo is None:
+                valores |= dict(id=incidente.id, campos_pendientes="[]", capturado_en=datetime.now(timezone.utc).isoformat())
+                self.db.execute(f"INSERT INTO incidentes({','.join(valores)}) VALUES ({','.join('?' * len(valores))})",
+                                tuple(valores.values()))
+                self._actividad("Recibido de su BD", detalles["modulo"], incidente_id=incidente.id)
+                return True
+            if previo["exportado"] or all(previo[k] == v for k, v in valores.items()):
+                return False
+            antes = self._datos_evolucion(incidente.id)
+            self.db.execute(f"UPDATE incidentes SET {','.join(k + '=?' for k in valores)},version_revision=version_revision+1 WHERE id=?",
+                            (*valores.values(), incidente.id))
+            self._cambios_automaticos(incidente.id, antes)
+            return True
+
+    def estado_de_modulo(self, incidente_id: str, estado: str) -> None:
+        with self.db:
+            self.db.execute("UPDATE incidentes SET estado_revision=?,version_revision=version_revision+1 WHERE id=? AND exportado=0",
+                            (estado, incidente_id))
+
+    def decidir_de_modulo(self, incidente_id: str, decision: str, estado: str) -> None:
+        with self.db:
+            self.db.execute("""UPDATE incidentes SET detalles=json_set(detalles, '$.decision', ?), estado_revision=?,
+                               version_revision=version_revision+1 WHERE id=? AND exportado=0""", (decision, estado, incidente_id))
+
     def incidente_vinculado(self, enlace: str) -> Incidente | None:
         fila = self.db.execute(
             """SELECT i.* FROM incidentes i JOIN publicaciones p ON p.incidente_id=i.id
@@ -925,7 +1009,7 @@ class RepositorioSQLite:
 
     def por_exportar(self) -> list[dict]:
         return [dict(fila) for fila in self.db.execute(
-            """SELECT * FROM incidentes WHERE exportado=0 AND estado_revision='aprobado' AND motivo=?
+            f"""SELECT * FROM incidentes i WHERE exportado=0 AND estado_revision='aprobado' AND (motivo=? OR {DE_MODULO})
                ORDER BY rowid""", (Motivo.ACCIDENTE,),
         )]
 
@@ -946,19 +1030,23 @@ class RepositorioSQLite:
         filas = self.db.execute(
             f"""SELECT ({ESTADO_REVISION}) AS estado,
                        count(*) AS total FROM incidentes i
-                WHERE id NOT LIKE 'historico-%' AND motivo=:motivo_operativo AND {INCIDENTE_EN_VENTANA}
+                WHERE id NOT LIKE 'historico-%' AND (motivo=:motivo_operativo OR {DE_MODULO}) AND {INCIDENTE_EN_VENTANA}
                 GROUP BY 1""", {"motivo_operativo": Motivo.ACCIDENTE, **limites_busqueda(ventana)},
         )
         return {fila["estado"]: fila["total"] for fila in filas}
 
     def listar_bandeja(self, estado: str, busqueda: str, pagina: int, tamano: int,
-                       ventana: VentanaBusqueda | None = None) -> tuple[list[dict], int]:
+                       ventana: VentanaBusqueda | None = None, *,
+                       motivo: str = "") -> tuple[list[dict], int]:
         self.db.create_function("normalizar_busqueda", 1, normalizar, deterministic=True)
         base = f"""
             SELECT i.id,i.titulo,i.motivo,i.fecha,i.fecha_publicacion,i.departamento,i.provincia,i.distrito,
                    i.rowid AS orden_captura,i.capturado_en,
+                   json_extract(i.detalles, '$.modulo') AS modulo, json_extract(i.detalles, '$.caso') AS caso,
+                   json_extract(i.detalles, '$.fuentes') AS fuentes_modulo,
                    ({ESTADO_REVISION}) AS estado
-            FROM incidentes i WHERE i.id NOT LIKE 'historico-%' AND i.motivo=:motivo_operativo
+            FROM incidentes i WHERE i.id NOT LIKE 'historico-%' AND (i.motivo=:motivo_operativo OR {DE_MODULO})
+                AND (:motivo='' OR i.motivo=:motivo)
                 AND {INCIDENTE_EN_VENTANA}
         """
         filtros = """
@@ -968,12 +1056,13 @@ class RepositorioSQLite:
             ), :busqueda)>0)
         """
         parametros = {"estado": estado, "busqueda": normalizar(busqueda),
-                      "motivo_operativo": Motivo.ACCIDENTE,
+                      "motivo_operativo": Motivo.ACCIDENTE, "motivo": motivo,
                       "limite": tamano, "salto": (pagina - 1) * tamano, **limites_busqueda(ventana)}
         total = self.db.execute(f"WITH casos AS ({base}) SELECT count(*) {filtros}", parametros).fetchone()[0]
         filas = self.db.execute(
             f"""WITH casos AS ({base})
-                SELECT casos.*, (SELECT count(*) FROM publicaciones p WHERE p.incidente_id=casos.id) AS fuentes,
+                SELECT casos.*, coalesce(casos.fuentes_modulo,
+                           (SELECT count(*) FROM publicaciones p WHERE p.incidente_id=casos.id)) AS fuentes,
                        (SELECT max(fecha) FROM (
                            SELECT casos.capturado_en AS fecha
                            UNION ALL
@@ -1029,6 +1118,17 @@ class RepositorioSQLite:
     def ultimo_ciclo_rss(self) -> dict | None:
         fila = self.db.execute("SELECT inicio,fin,estado FROM ciclos_rss ORDER BY id DESC LIMIT 1").fetchone()
         return dict(fila) if fila else None
+
+    def situacion_rss(self) -> dict:
+        """Última consulta, última completa y noticias en cola, para la página de estado del front."""
+        ultimo = self.ultimo_ciclo_rss()
+        correcto = self.db.execute("SELECT inicio FROM ciclos_rss WHERE estado='completo' ORDER BY id DESC LIMIT 1").fetchone()
+        pendientes = [dict(f) for f in self.db.execute(
+            "SELECT enlace,titulo,fuente,intentos,COALESCE(motivo,'') AS error FROM publicaciones "
+            "WHERE estado='pendiente' ORDER BY rowid DESC")]
+        return dict(ultimo=ultimo and ultimo | {"fallos": []}, correcto=correcto["inicio"] if correcto else "",
+                    pendientes=len(pendientes), fallidas=0,
+                    con_fallo=[p | {"estado": "pendiente", "clase": "temporal"} for p in pendientes if p["intentos"]][:100])
 
     def _evolucion(self, *, incidente_id=None, enlace=None) -> list[dict]:
         filas = self.db.execute(

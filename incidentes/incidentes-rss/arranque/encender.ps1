@@ -10,7 +10,7 @@ if (-not $unico.WaitOne(0)) { Write-Host 'El sistema ya esta encendido.'; exit 0
 Get-ChildItem env: | Where-Object { $_.Name -match 'API_?(KEY|SECRET)' } | ForEach-Object { Remove-Item "env:$($_.Name)" }
 $seguro = Get-Content $archivoToken | ConvertTo-SecureString
 $env:ALERTAS_API_TOKEN = (New-Object System.Net.NetworkCredential('', $seguro)).Password
-$env:PYTHONPATH = Join-Path $proyecto 'src'
+$env:PYTHONPATH = (Join-Path $proyecto 'src') + ';' + $raizFront
 
 # Evita que el equipo se suspenda mientras esta ventana siga abierta (la pantalla si puede apagarse).
 Add-Type -Namespace ABD -Name Energia -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint estado);'
@@ -24,7 +24,7 @@ function Start-Servicio($nombre, $argumentos) {
 }
 $servicios = @{
     ciclo = @('-B', '-X', 'utf8', '-m', 'incidentes_rss', '--config', 'config/automatizacion.toml', '--continuo', '--log', 'logs/rss.log')
-    panel = @('-B', '-X', 'utf8', '-m', 'uvicorn', 'incidentes_rss.web.app:app', '--host', '127.0.0.1', '--port', "$Puerto", '--no-access-log')
+    panel = @('-B', '-X', 'utf8', '-m', 'uvicorn', 'front.app:app', '--host', '127.0.0.1', '--port', "$Puerto", '--no-access-log')
 }
 $procesos = @{}
 try {

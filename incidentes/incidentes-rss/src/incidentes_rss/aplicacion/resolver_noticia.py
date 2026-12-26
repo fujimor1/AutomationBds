@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from ..dominio.incidente import Incidente, Motivo, pistas_de
 from ..dominio.zonas import Cobertura, evaluar_zona
+from .alimentar_incidente import AlimentarIncidente
 from .procesar_publicacion import fecha_local
 
 ACCIONES = ("no_es_accidente", "ya_registrada", "registrar")
@@ -33,6 +34,7 @@ class ResolverNoticia:
             if destino is None:
                 raise ValueError("Elige a qué incidente pertenece la noticia.")
             self.repositorio.vincular_por_persona(enlace, destino.id, revisor)
+            AlimentarIncidente(self.repositorio, self.catalogo, self.geocodificador).ejecutar(destino.id)
             return publicacion, destino.enlace
         ubicacion = self.catalogo.resolver(candidato.get("departamento", ""), candidato.get("provincia", ""),
                                            candidato.get("distrito", ""))

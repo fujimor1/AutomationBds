@@ -3,7 +3,7 @@ import json
 from math import cos, floor, hypot, radians
 from pathlib import Path
 
-from ..dominio.lugares import clave as normalizar
+from comun.dominio.lugares import clave as normalizar
 
 TIPOS = {"avenida": "avenida", "av": "avenida", "jiron": "jiron", "jr": "jiron", "calle": "calle",
          "pasaje": "pasaje", "psje": "pasaje", "via": "via", "prolongacion": "prolongacion",

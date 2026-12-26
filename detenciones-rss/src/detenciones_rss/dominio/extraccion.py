@@ -2,7 +2,7 @@
 import datetime as dt
 import re
 
-from .normalizar import legible, sin_tildes
+from comun.dominio.normalizar import legible, sin_tildes
 
 DESC = "Desconocido"
 PENDIENTE = "PENDIENTE"

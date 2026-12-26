@@ -8,7 +8,7 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import MultiLabelBinarizer
 
 from ..dominio.delitos import ACTIVOS, PENDIENTE
-from .texto import para_modelo
+from comun.infraestructura.texto import para_modelo
 
 UMBRAL = 0.5   # desde aquí un delito se da por presente; si ninguno llega, queda pendiente
 

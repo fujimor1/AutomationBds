@@ -91,6 +91,11 @@ def _primera(patron: str, texto: str, ocupados: list[tuple[int, int]] = ()) -> t
         if any(desde <= m.start() < hasta for desde, hasta in ocupados):
             continue  # "Puente" es parte de un nombre ya leído, como "Cambio Puente"
         nombre = recortar(m.group(3))
+        # "sector Cabra..." viene de un título cortado: se busca el nombre completo más adelante.
+        if nombre and re.match(r"\s?(?:\.{3}|…)", texto[m.end():]):
+            completo = re.search(rf"\b{re.escape(nombre)}\w*(?: {PALABRA})*(?!\w|\s?(?:\.{{3}}|…))",
+                                 texto[m.end():], re.I)
+            nombre = (recortar(completo.group()) if completo else "") or nombre
         primera = simple(nombre.split()[0]) if nombre else ""
         if nombre and primera not in SUCESOS and not (GENERICOS | RUBROS) & {simple(nombre),
                                                                            simple(nombre.split()[-1])}:

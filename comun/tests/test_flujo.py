@@ -8,9 +8,9 @@ from pathlib import Path
 import openpyxl
 from openpyxl.worksheet.table import Table, TableFormula
 
-from comun import excel_tabla
-from comun.fuentes import Publicacion
-from comun.servicio import Automatizacion
+from comun.componer import crear
+from comun.dominio.publicacion import Publicacion
+from comun.infraestructura import excel_tabla
 
 
 class Adaptador:
@@ -51,8 +51,8 @@ class FlujoTests(unittest.TestCase):
         tabla.tableColumns[0].calculatedColumnFormula = TableFormula(attr_text="ROW()-1")
         hoja.add_table(tabla)
         libro.save(self.dir / "bd.xlsx")
-        self.auto = Automatizacion(self.dir, {"bd": "bd.xlsx", "base": "data/c.sqlite3",
-                                              "busqueda": {"desde": "2026-01-01", "hasta": "2026-12-31"}}, Adaptador())
+        self.auto = crear(self.dir, {"bd": "bd.xlsx", "base": "data/c.sqlite3",
+                                     "busqueda": {"desde": "2026-01-01", "hasta": "2026-12-31"}}, Adaptador())
 
     def publicaciones(self):
         return [Publicacion(f"https://a.pe/{n}", t, "", "2026-12-20T10:00:00-05:00", "x")
@@ -75,6 +75,11 @@ class FlujoTests(unittest.TestCase):
         # Repetir la escritura del mismo enlace no duplica la fila.
         excel_tabla.agregar_filas(self.dir / "bd.xlsx", "H", "T", [("https://a.pe/1", {"NOMBRE": "Luis"})])
         self.assertEqual("A1:D3", openpyxl.load_workbook(self.dir / "bd.xlsx")["H"].tables["T"].ref)
+
+    def test_formula_que_la_tabla_no_declara(self):
+        excel_tabla.agregar_filas(self.dir / "bd.xlsx", "H", "T", [("x", {"NOMBRE": excel_tabla.Calculada(5, "2+3")})])
+        self.assertEqual("=2+3", openpyxl.load_workbook(self.dir / "bd.xlsx")["H"]["C3"].value)
+        self.assertEqual(5, openpyxl.load_workbook(self.dir / "bd.xlsx", data_only=True)["H"]["C3"].value)
 
     def test_excel_abierto_no_se_toca(self):
         (self.dir / "~$bd.xlsx").write_text("")

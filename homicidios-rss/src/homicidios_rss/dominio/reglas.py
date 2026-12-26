@@ -1,7 +1,7 @@
 """Frases que indican un homicidio concreto, y decisión combinada con el modelo (como en incidentes-rss)."""
 import re
 
-from .normalizar import sin_disfraz, sin_tildes
+from comun.dominio.normalizar import sin_disfraz, sin_tildes
 
 # Deben describir un hecho: "sicariato" o "crimen" sueltos aparecen en política y minería.
 SENALES = [

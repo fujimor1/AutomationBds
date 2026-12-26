@@ -16,7 +16,7 @@ sys.path.insert(0, str(PROYECTO / "src"))
 from detenciones_rss.dominio.delitos import ACTIVOS, PENDIENTE  # noqa: E402
 from detenciones_rss.infraestructura.bd import ejemplos  # noqa: E402
 from detenciones_rss.infraestructura.clasificador import elegir, entrenar  # noqa: E402
-from detenciones_rss.infraestructura.texto import para_modelo  # noqa: E402
+from comun.infraestructura.texto import para_modelo  # noqa: E402
 
 
 def main():

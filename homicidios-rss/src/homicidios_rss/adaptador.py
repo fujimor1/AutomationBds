@@ -1,117 +1,57 @@
-"""Lo propio de homicidios; el resto del flujo está en comun/."""
-import datetime as dt
+"""Conecta las piezas de homicidios con el flujo común (comun/aplicacion/servicio.py). Aquí no van reglas:
+dominio/ tiene las reglas, aplicacion/ los casos de uso e infraestructura/ el modelo, el Excel y la web."""
 from pathlib import Path
 
-from comun import pagina_web
-from comun.excel_tabla import Calculada
+from comun.dominio.publicacion import enlace_canonico
+from comun.infraestructura.pagina_web import PaginaOriginal
 
-from .aplicacion import duplicados
-from .dominio import extraccion
-from .infraestructura import excel
+from .aplicacion import completar_caso, revisar_caso
+from .aplicacion.procesar_publicacion import ProcesarPublicacion
+from .dominio import extraccion, repetidas
+from .infraestructura import excel, fila_excel
 from .infraestructura.clasificador import ClasificadorHomicidios
 from .infraestructura.geocodificar import Geocodificador
-
-DESC = "Desconocido"
 
 
 class Homicidios:
     titulo = "Homicidios Áncash"
     hoja, tabla = excel.HOJA, excel.TABLA
-    campos = [(k, t, o) for k, t, o in (
-        ("fecha", "Fecha (AAAA-MM-DD)", None), ("hora", "Hora (HH:MM)", None), ("horario", "Horario", None),
-        ("nombre_com", "Nombre completo", None), ("nombre", "Nombre", None), ("apellido", "Apellido", None),
-        ("sexo", "Sexo (M/F)", None), ("edad", "Edad", None), ("grupo_etario", "Grupo etario", None),
-        ("nacionalidad", "Nacionalidad", None), ("provincia", "Provincia", None), ("distrito", "Distrito", None),
-        ("lugar", "Lugar", None), ("movil", "Móvil", None), ("latitud", "Latitud", None), ("longitud", "Longitud", None))]
+    campos, campos_tipo = revisar_caso.CAMPOS, ("nombre_com",)   # campos_tipo: lo que el front muestra debajo del título
     columnas_lista = [("fecha", "Fecha"), ("nombre_com", "Víctima"), ("edad", "Edad"), ("distrito", "Distrito"),
                       ("movil", "Móvil")]
 
+    corregir, validar = staticmethod(revisar_caso.corregir), staticmethod(revisar_caso.validar)
+    otra_victima, para_incidentes = staticmethod(revisar_caso.otra_victima), staticmethod(revisar_caso.para_incidentes)
+    mismo_hecho = staticmethod(repetidas.mismo_hecho)
+    posible_repetida = staticmethod(repetidas.posible_repetida)
+    # Lo que otra fuente del mismo hecho puede aportar (comun/dominio/alimentar.py).
+    bloques, contrastar = completar_caso.BLOQUES, completar_caso.CONTRASTAR
+    mejora, distinto = staticmethod(completar_caso.mejora), staticmethod(completar_caso.distinto)
+    fila = staticmethod(fila_excel.fila)
+
     def __init__(self, raiz: Path, cfg: dict, *, sin_internet=False):
         self.raiz, self.cfg, self.sin_internet = raiz, cfg, sin_internet
-        self.clasificador = None
+        self.original = PaginaOriginal(6000, sin_internet=sin_internet)   # el artículo trae la hora y detalles que el RSS recorta
+        self.clasificador = self._procesar = None
         self.enlaces_bd, self.hechos_bd, self._leida = set(), [], None
 
     def preparar(self, bd: Path):
-        from comun.fuentes import enlace_canonico
-
+        """Carga el modelo una vez y vuelve a leer la BD solo si cambió."""
         if self.clasificador is None:
             self.clasificador = ClasificadorHomicidios(self.raiz / self.cfg["modelo"])
-        if self._leida == bd.stat().st_mtime_ns:
+        version = bd.stat().st_mtime_ns
+        if self._leida == version:
             return
         filas = list(excel.filas(bd))
-        self.enlaces_bd = {enlace_canonico(f["LINK"]) for f in filas} - {""}
         ancash = [f for f in filas if excel.es_ancash(f)]
+        self.enlaces_bd = {enlace_canonico(f["LINK"]) for f in filas} - {""}
         self.hechos_bd = [d for f in ancash if (d := excel.como_datos(f))]
         lugares = extraccion.cargar_lugares(
             (f["ID_PROVINCIA"], f["DISTRITO"], f["LATITUD"], f["LONGITUD"]) for f in ancash)
-        self.lugares = lugares
-        self.geo = Geocodificador(self.raiz / "data" / "cache_coordenadas.json",
-                                  {k: v for k, v in lugares.items() if v}, en_linea=not self.sin_internet)
-        self._leida = bd.stat().st_mtime_ns
+        geo = Geocodificador(self.raiz / "data" / "cache_coordenadas.json",
+                             {k: v for k, v in lugares.items() if v}, en_linea=not self.sin_internet)
+        self._procesar = ProcesarPublicacion(self.clasificador, geo, self.original, lugares)
+        self._leida = version
 
     def procesar(self, p, publicada):
-        veredicto = self.clasificador.clasificar(p.titulo, p.descripcion)
-        if veredicto["decision"] == "no":
-            return "no_es_homicidio"
-        texto = p.texto
-        if not self.sin_internet and not pagina_web.es_red_social(p.enlace):
-            try:   # el artículo completo trae la hora y detalles que el RSS recorta
-                texto += " " + pagina_web.descargar(p.enlace).texto[:6000]
-            except Exception:
-                pass
-        zona = extraccion.en_ancash(texto)
-        if zona == "no":
-            return "fuera_de_ancash"
-        datos = extraccion.extraer(texto, publicada, self.lugares)
-        lat, lon, precision = self.geo.buscar(datos["lugar"], datos["distrito"], datos["provincia"])
-        datos.update(latitud=lat, longitud=lon, precision_coordenadas=precision)
-        notas = []
-        if veredicto["decision"] == "revisar":
-            notas.append("El modelo duda: confirma que sea homicidio")
-        if zona != "si":
-            notas.append("No se reconoce el lugar: confirma que sea de Áncash")
-        return dict(datos=datos, probabilidad=veredicto["probabilidad"], decision=veredicto["decision"],
-                    nota=" | ".join(notas))
-
-    def mismo_hecho(self, a, b):
-        return duplicados.mismo_hecho(a, b)
-
-    def corregir(self, datos, forma):
-        for k, _, _ in self.campos:
-            if k not in forma:
-                continue
-            v = str(forma[k] if forma[k] is not None else "").strip()
-            if k in ("latitud", "longitud"):
-                datos[k] = float(v) if v not in ("", "None") else None
-            elif k == "edad" and v.isdigit():
-                datos[k] = int(v)
-            else:
-                datos[k] = v or DESC
-
-    def validar(self, datos) -> str:
-        try:
-            dt.date.fromisoformat(datos.get("fecha", ""))
-            if datos.get("hora") not in (None, DESC):
-                dt.datetime.strptime(datos["hora"], "%H:%M")
-        except ValueError:
-            return "Revisa la fecha (AAAA-MM-DD) y la hora (HH:MM o Desconocido)"
-        return ""
-
-    def fila(self, d, enlace) -> dict:
-        hora, fecha = d.get("hora"), dt.date.fromisoformat(d["fecha"])
-        fila = {
-            "ID": Calculada(lambda n: n - 1), "ANIO": Calculada(str(fecha.year)),
-            "DÍA": Calculada(extraccion.DIAS[fecha.weekday()]),
-            "ID_FECHA": fecha,
-            "HORA_MUERTE": dt.datetime.strptime(hora, "%H:%M").time() if hora not in (None, DESC) else DESC,
-            "ID_DEPARTAMENTO": "Ancash", "CANT.": 1, "LINK": enlace,
-        }
-        for columna, campo in (("HORARIO", "horario"), ("NOMBRE_COM", "nombre_com"), ("NOMBRE", "nombre"),
-                               ("APELLIDO", "apellido"), ("SEXO", "sexo"), ("EDAD", "edad"),
-                               ("GRUPO_ETARIO", "grupo_etario"), ("NACIONALIDAD", "nacionalidad"),
-                               ("ID_PROVINCIA", "provincia"), ("DISTRITO", "distrito"), ("LUGAR", "lugar"),
-                               ("MOVIL", "movil")):
-            fila[columna] = d.get(campo, DESC)
-        for columna, campo in (("LATITUD", "latitud"), ("LONGITUD", "longitud")):
-            fila[columna] = d[campo] if d.get(campo) is not None else "PENDIENTE"
-        return fila
+        return self._procesar.ejecutar(p, publicada)

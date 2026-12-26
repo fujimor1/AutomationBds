@@ -9,6 +9,7 @@ from uuid import uuid4
 from ..dominio.incidente import Incidente, Motivo, pistas_de
 from ..dominio.mismo_hecho import agrupar, rasgos
 from ..dominio.zonas import Cobertura, evaluar_zona
+from .alimentar_incidente import AlimentarIncidente
 from .procesar_publicacion import fecha_local
 
 LUGAR = ("lugar", "centro_poblado", "via", "cruce", "referencia")
@@ -83,6 +84,7 @@ class AgruparRepetidas:
             escritas = [date.fromisoformat(c["fecha_hecho"]) for c in candidatos if c.get("fecha_hecho")]
             if escritas and "fecha_asumida" in actual.detalles and min(escritas) <= actual.fecha:
                 self.repositorio.fijar_fecha(principal["id"], min(escritas))
+            AlimentarIncidente(self.repositorio, self.catalogo, self.geocodificador).ejecutar(principal["id"])
 
     def _completar(self, incidente_id: str, candidatos: list[dict]):
         """El incidente toma el punto más concreto que aporte alguna de sus noticias."""

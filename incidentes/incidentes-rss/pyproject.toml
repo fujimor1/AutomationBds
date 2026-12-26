@@ -18,7 +18,3 @@ namespaces = false
 
 [tool.setuptools.package-data]
 "incidentes_rss.infraestructura" = ["prompts/*.md"]
-"incidentes_rss.web" = ["plantillas/*.html", "estatico/*", "estatico/vendor/*"]
-"incidentes_rss.web.features.bandeja" = ["plantillas/*.html"]
-"incidentes_rss.web.features.revision" = ["plantillas/*.html"]
-"incidentes_rss.web.features.agente" = ["plantillas/*.html"]

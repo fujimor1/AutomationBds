@@ -62,6 +62,7 @@ class ClasificadorLocal:
         datos.update(pistas)
         if pistas:
             datos["precision_geografica"] = "tramo"
+        parajes, sitio = nombres, {c: datos[c] for c in ("centro_poblado", "lugar")}
         # "sector de Yanac": si es una jurisdicción, hay homónimos que señalan otro sitio.
         if not datos["provincia"] and clave(datos["centro_poblado"]) in self.lugares.nombres:
             nombres = [n for n in nombres if n != datos["centro_poblado"]]
@@ -73,10 +74,10 @@ class ClasificadorLocal:
                 and clave(datos["centro_poblado"]) not in self.lugares.nombres):
             aparte = self.ubicar(datos["departamento"], "", [datos["centro_poblado"]])
             if aparte and aparte[1].provincia != datos["provincia"]:
-                # El texto y el paraje no coinciden: no se adivina.
+                # Hay parajes homónimos: vale la provincia que dice la noticia, sin fijar el distrito.
                 lugar["aviso_lugar"] = (f"'{datos['centro_poblado']}' apunta a {aparte[1].provincia} y "
                                         f"el texto menciona {datos['provincia']}")
-                datos.update(provincia="", distrito="")
+                datos["distrito"] = ""
                 contradiccion = True
         if self.ubicar and datos["departamento"] and not datos["distrito"] and not contradiccion:
             if hallado := self.ubicar(datos["departamento"], datos["provincia"], nombres):
@@ -87,6 +88,17 @@ class ClasificadorLocal:
                 datos["centro_poblado"] = datos["centro_poblado"] or nombre
                 lugar["aviso_lugar"] = "; ".join(filter(None, (
                     lugar["aviso_lugar"], f"distrito deducido de '{nombre}', confirmar")))
+            elif not datos["provincia"]:
+                # Ruta entre dos provincias: decide el paraje si solo existe en una de ellas.
+                halladas = [h for p in lugar.get("provincias_ruta", ())
+                            if (h := self.ubicar(datos["departamento"], p, parajes))]
+                if len(halladas) == 1:
+                    nombre, ubicacion = halladas[0]
+                    datos.update(provincia=ubicacion.provincia, distrito=ubicacion.distrito,
+                                 precision_geografica="tramo")
+                    datos.update(centro_poblado=sitio["centro_poblado"] or nombre, lugar=sitio["lugar"])
+                    lugar["aviso_lugar"] = "; ".join(filter(None, (
+                        lugar["aviso_lugar"], f"distrito deducido de '{nombre}', confirmar")))
         # En todo un departamento los nombres de un tramo se repiten y señalan puntos lejanos.
         if not datos["provincia"]:
             datos.update(tramo_desde="", tramo_hasta="")
