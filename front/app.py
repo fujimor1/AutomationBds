@@ -21,7 +21,7 @@ LOG = logging.getLogger(__name__)
 
 
 def es_local(request: Request) -> bool:
-    if request.client is None:
+    if request.client is None or os.getenv("EN_SERVIDOR"):   # tras un proxy, "local" no significa nada
         return False
     try:
         origen = ipaddress.ip_address(request.client.host)
@@ -67,6 +67,8 @@ def crear_app(ruta: Path | None = None, otras_bd: dict | None = None) -> FastAPI
     usuario, clave = (os.getenv(variable, "") for variable in ("INCIDENTES_WEB_USUARIO", "INCIDENTES_WEB_CLAVE"))
     if bool(usuario) != bool(clave) or ":" in usuario:
         raise ValueError("Configura un usuario y una contraseña válidos para el panel web.")
+    # A propósito y solo para pruebas: cualquiera con la dirección ve y cambia todo.
+    abierto = os.getenv("PANEL_ABIERTO") == "1"
     panel.state.revisor = usuario
     panel.state.clave_csrf = clave.encode("utf-8") if clave else secrets.token_bytes(32)
 
@@ -75,7 +77,7 @@ def crear_app(ruta: Path | None = None, otras_bd: dict | None = None) -> FastAPI
         if usuario and not identidad_valida(request, usuario, clave):
             return PlainTextResponse("Ingresa con tu cuenta del panel.", 401,
                                      headers={"WWW-Authenticate": 'Basic realm="ABD", charset="UTF-8"'})
-        if not usuario and not es_local(request):
+        if not usuario and not abierto and not es_local(request):
             return PlainTextResponse("El acceso remoto requiere configurar las credenciales del panel.", 403)
         respuesta = await siguiente(request)
         respuesta.headers["X-Content-Type-Options"] = "nosniff"

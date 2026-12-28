@@ -1,0 +1,20 @@
+# Los datos no van en la imagen: se suben al volume.
+.git
+**/__pycache__
+**/*.xlsx
+**/*.sqlite3*
+**/*.joblib
+**/*.dat
+**/*.log
+**/*.lock
+**/logs
+**/data/entrenamiento
+**/data/referencial
+**/data/respaldos_excel
+**/publicaciones_web.csv
+**/enlaces_web.txt
+**/.env*
+**/.venv*
+incidentes/python
+incidentes/paquetes
+LLAVES_RSS.md

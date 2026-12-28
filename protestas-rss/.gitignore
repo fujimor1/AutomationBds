@@ -2,6 +2,7 @@
 __pycache__/
 data/*.joblib
 data/entrenamiento/
+data/referencial/
 data/respaldos_excel/
 *.xlsx
 *.sqlite3*

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 
 from .compartido import configuracion
 from .features.casos.rutas import router as casos
+from .features.descargas.rutas import router as descargas
 from .features.estado.rutas import router as estado
 
 LOG = logging.getLogger(__name__)
@@ -36,6 +37,6 @@ def crear() -> tuple[APIRouter, str]:
         LOG.exception("No se pudo cargar el código de Incidentes")
         propias, error = [sin_incidentes()], f"{type(excepcion).__name__}: {excepcion}"
     # casos va al final: su ruta /{modulo} aceptaría también /historial.
-    for feature in (estado, *propias, casos):
+    for feature in (estado, descargas, *propias, casos):
         router.include_router(feature)
     return router, error

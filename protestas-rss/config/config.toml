@@ -1,7 +1,9 @@
 # Ajustes de protestas-rss
 # Copia de la BD con su mismo formato. El original (protestas-rss/BD_RegistroProtestas.xlsx) no se toca.
 bd = "../bds/BD_RegistroProtestas.xlsx"
-modelo = "data/modelo_protestas.joblib"
+# Referencial: modelo provisional, todavía no para uso definitivo.
+modelo = "data/referencial/modelo_protestas.joblib"
+entrenamiento = "data/referencial"
 hoja = "TABLA_PROTESTAS_PUNTOS"
 base = "data/protestas.sqlite3"
 puerto = 8103

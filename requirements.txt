@@ -1,0 +1,9 @@
+# Un modelo .joblib solo abre con la versión de scikit-learn con que se creó.
+scikit-learn==1.9.1
+joblib==1.6.0
+openpyxl==3.1.5
+lxml==6.1.1
+Jinja2==3.1.6
+fastapi
+python-multipart
+uvicorn
