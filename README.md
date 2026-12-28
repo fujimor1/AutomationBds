@@ -66,8 +66,13 @@ python -X utf8 herramientas/entrenar_clasificador.py
 
 ## 4. Usar
 
+En Railway: `railway/SUBIR.md`. Los `.bat` son solo para usarlo en una PC con Windows.
+
 - Revisar: `front/ENCENDER.bat` abre las cuatro BD en http://127.0.0.1:8000. El front muestra y guarda, no busca noticias.
-- Buscar noticias: el `ENCENDER.bat` de cada carpeta, o `python -m <modulo> continuo` si no quieres su panel simple.
+- Buscar noticias con un solo lector para las cuatro BD: `lector/ENCENDER.bat` (no lo uses a la vez que los
+  buscadores de cada carpeta). Cada 15 minutos se carga, lee y se cierra para liberar memoria. Lee cada fuente de los `config.toml` una vez, la pasa por los cuatro filtros y anota
+  dónde quedó: `python -X utf8 -m lector marcas`. Con el API de alertas necesita `ALERTAS_API_TOKEN`.
+- O por separado: el `ENCENDER.bat` de cada carpeta, o `python -m <modulo> continuo` si no quieres su panel simple.
 
 - Homicidios y detenciones: `ENCENDER.bat` en su carpeta. Revisa el RSS cada 5 minutos y sirve el panel.
 - Incidentes: `INSTALAR.bat` una vez (pide el token del API) y luego `ENCENDER.bat`.
@@ -101,6 +106,7 @@ API, solo sus páginas web.
 
 ```
 python -X utf8 -m unittest discover -s comun/tests -t .
+python -X utf8 -m unittest discover -s lector/tests -t .
 python -X utf8 -m unittest discover -s front/tests -t .     (necesita: pip install httpx2)
 cd detenciones-rss && set PYTHONPATH=src && python -X utf8 -m unittest discover -s tests
 ```

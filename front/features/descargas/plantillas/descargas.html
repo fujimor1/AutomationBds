@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Descargas · ABD{% endblock %}
+{% block ruta %}Descargas{% endblock %}
+{% block contenido %}
+<h1>Descargar los Excel</h1>
+<p>Cada archivo tiene lo que ya se llenó desde el panel.</p>
+{% if not archivos %}<p>Todavía no hay ningún Excel en el servidor.</p>{% endif %}
+<ul>
+  {% for clave, archivo in archivos.items() %}
+  <li><a href="{{ url_for('descargar_excel', clave=clave).path }}" download>{{ archivo.name }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

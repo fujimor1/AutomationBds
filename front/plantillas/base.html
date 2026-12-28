@@ -42,6 +42,8 @@
         {% endfor %}
         <a href="{{ url_for('estado').path }}" class="menu-enlace{% if seccion == 'estado' %} activo{% endif %}"
            {% if seccion == 'estado' %}aria-current="page"{% endif %}>{{ icono('pulse') }}<span>Estado</span></a>
+        <a href="{{ url_for('descargas').path }}" class="menu-enlace{% if seccion == 'descargas' %} activo{% endif %}"
+           {% if seccion == 'descargas' %}aria-current="page"{% endif %}>{{ icono('file-excel-2') }}<span>Descargas</span></a>
       </nav>
       <div class="lateral-pie">
         {{ icono('database-2') }}

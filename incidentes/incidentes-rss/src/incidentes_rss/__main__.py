@@ -246,8 +246,9 @@ def crear_clasificador(config, catalogo=None, geocodificador=None):
 
 
 def consultar_noticias(config, repositorio, catalogo, geocodificador, excel, inicio: datetime,
-                       *, desde_capturas: bool = False, continuar_seguimiento: bool = True) -> bool:
-    config.comprobar_conexion()
+                       *, desde_capturas: bool = False, continuar_seguimiento: bool = True, fuentes=None) -> bool:
+    if fuentes is None:   # con fuentes dadas (lector común) no hace falta leer ninguna aquí
+        config.comprobar_conexion()
     if repositorio.estado(EXPORTACION_EN_CURSO) == "1":
         repositorio.confirmar_exportacion(excel.ids_exportados())
         repositorio.guardar_estado(EXPORTACION_EN_CURSO, "0")
@@ -267,7 +268,9 @@ def consultar_noticias(config, repositorio, catalogo, geocodificador, excel, ini
     if desde_capturas:
         cantidad = repositorio.incorporar_capturas_rss()
         LOG.info("Capturas RSS incorporadas: %d", cantidad)
-    correcto = ejecutar_ciclo(repositorio, procesar, () if desde_capturas else fuentes_rss(config))
+    if fuentes is None:
+        fuentes = () if desde_capturas else fuentes_rss(config)
+    correcto = ejecutar_ciclo(repositorio, procesar, fuentes)
     if config.modelo == "local":
         desde = datetime.now(LIMA).date() - timedelta(days=7)
         LOG.info("Noticias repetidas: %s",
@@ -289,7 +292,7 @@ def consultar_noticias(config, repositorio, catalogo, geocodificador, excel, ini
 
 
 def consultar_si_corresponde(config, repositorio, catalogo, geocodificador, excel,
-                             *, desde_capturas: bool = False) -> bool:
+                             *, desde_capturas: bool = False, fuentes=None) -> bool:
     ventana = config.ventana_busqueda
     hoy = datetime.now(LIMA).date()
     en_ventana = not ventana or ventana.cubre(hoy)
@@ -304,19 +307,20 @@ def consultar_si_corresponde(config, repositorio, catalogo, geocodificador, exce
         LOG.info("Inicio del ciclo RSS")
         ciclo["completo"] = consultar_noticias(
             config, repositorio, catalogo, geocodificador, excel, inicio,
-            desde_capturas=desde_capturas, continuar_seguimiento=en_ventana,
+            desde_capturas=desde_capturas, continuar_seguimiento=en_ventana, fuentes=fuentes,
         )
     LOG.info("Fin del ciclo RSS (%s)", "completo" if ciclo["completo"] else "incompleto")
     return ciclo["completo"]
 
 
-def ejecutar_vuelta(config: Configuracion) -> None:
+def ejecutar_vuelta(config: Configuracion, *, fuentes=None) -> None:
     catalogo = CatalogoUbigeo(config.ubigeo)
     catalogo.validar_zonas(config.zonas)
     geocodificador = crear_geocodificador(config)
     excel = ExportadorExcel(config.excel, config.hoja, config.tabla)
     with ejecucion_exclusiva(config.base), closing(sqlite3.connect(config.base)) as conexion:
-        consultar_si_corresponde(config, RepositorioSQLite(conexion), catalogo, geocodificador, excel)
+        consultar_si_corresponde(config, RepositorioSQLite(conexion), catalogo, geocodificador, excel,
+                                 fuentes=fuentes)
 
 
 def ejecutar_continuo(ruta_config: Path, *, dormir=time.sleep) -> None:

@@ -43,14 +43,14 @@ class Automatizacion:
 
     # --- consultar -----------------------------------------------------------------------------------------------
 
-    def consultar(self, publicaciones=None) -> dict:
+    def consultar(self, publicaciones=None, *, lectura=None) -> dict:
         """Una consulta completa. Queda anotada como completa, incompleta, fallida o interrumpida, y por qué."""
         with self._consulta, self._exclusivo("consultando", ErrorTemporal("Ya hay otra consulta en curso")):
             with self.almacen() as almacen:
                 ciclo = almacen.iniciar_ciclo()
             r, fallos, estado = collections.Counter(leidas=0, nuevas=0), [], "interrumpido"
             try:
-                leidas = self._recibir(publicaciones, r, fallos)
+                leidas = self._recibir(publicaciones, r, fallos, lectura)
                 self._procesar(r)
                 estado = "fallido" if not leidas else "incompleto" if fallos or r["errores"] else "completo"
                 return dict(r)
@@ -62,11 +62,11 @@ class Automatizacion:
                 with self.almacen() as almacen:
                     almacen.terminar_ciclo(ciclo, estado, fallos)
 
-    def _recibir(self, publicaciones, r, fallos) -> bool:
+    def _recibir(self, publicaciones, r, fallos, lectura=None) -> bool:
         """Guarda las noticias nuevas antes de procesarlas. Dice si se pudo leer alguna fuente."""
         total = 1
         if publicaciones is None:
-            publicaciones, malas, total = self._leer_fuentes(self.cfg)
+            publicaciones, malas, total = lectura or self._leer_fuentes(self.cfg)   # lectura: ya leído por lector/
             fallos += malas
             for fallo in malas:
                 LOG.warning("%s: %s", fallo["origen"], fallo["mensaje"])

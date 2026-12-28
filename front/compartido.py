@@ -19,7 +19,7 @@ LOG = logging.getLogger(__name__)
 LIMA = timezone(timedelta(hours=-5))
 DIRECTORIO = Path(__file__).resolve().parent
 PLANTILLAS = Jinja2Templates(directory=[DIRECTORIO / "plantillas", *(
-    DIRECTORIO / "features" / nombre / "plantillas" for nombre in ("bandeja", "revision", "agente", "estado")
+    DIRECTORIO / "features" / nombre / "plantillas" for nombre in ("bandeja", "revision", "agente", "estado", "descargas")
 )])
 TAMANO = 15
 POR_ACLARAR = "por_aclarar"

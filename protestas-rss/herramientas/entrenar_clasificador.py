@@ -22,11 +22,8 @@ from protestas_rss.infraestructura import bd  # noqa: E402
 from protestas_rss.infraestructura.clasificador import nuevo_modelo  # noqa: E402
 from comun.infraestructura.texto import para_modelo  # noqa: E402
 
-DATOS = PROYECTO / "data" / "entrenamiento"
-
-
 def leer(nombre):
-    ruta = DATOS / nombre
+    ruta = PROYECTO / cli.configuracion(PROYECTO).get("entrenamiento", "data/entrenamiento") / nombre
     if not ruta.exists():
         return []
     with ruta.open(encoding="utf-8-sig", newline="") as f:
