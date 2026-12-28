@@ -6,6 +6,8 @@ from starlette.datastructures import FormData
 from starlette.responses import RedirectResponse, StreamingResponse
 
 from ... import conglomerado
+from postgres.subir import subir_sin_fallar
+
 from ...compartido import (
     ESTADOS, POR_ACLARAR, TAMANO, correccion_formulario, es_htmx, eventos_bandeja, formulario, paginacion, render,
     revisor, texto,
@@ -141,6 +143,7 @@ def llenar(request: Request, m: Elegido, datos: Formulario):
 
     try:
         m.auto.llenar(texto(datos, "huella"), revisor(request, datos))
+        subir_sin_fallar()
     except ValueError as error:
         return pagina_llenado(request, m, error=str(error), status=422)
     except (ExcelOcupado, OSError) as error:

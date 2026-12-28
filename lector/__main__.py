@@ -18,6 +18,8 @@ def mostrar(registro):
 
 def una_vuelta():
     """Carga los filtros, lee una vez y termina."""
+    from postgres.subir import subir_sin_fallar
+
     from . import filtros as modulos
     from .registro import Registro
     from .reparto import repartir
@@ -30,6 +32,7 @@ def una_vuelta():
             for fallo in fallos:
                 LOG.warning("%s: %s", fallo["origen"], fallo["mensaje"])
             LOG.info("Lectura: %s", repartir(registro, filtros, publicaciones, fallos, total))
+            subir_sin_fallar()   # lo llenado que aún no esté en PostgreSQL
         finally:
             registro.cerrar()
 

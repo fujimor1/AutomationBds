@@ -34,6 +34,11 @@ llega en `datos_para_trabajo.zip`, que se extrae en la raíz de este repositorio
 - Protestas: modelo **provisional** en `protestas-rss/data/referencial/` (aún no se implementa del todo; el motivo
   acierta poco).
 
+## PostgreSQL
+
+Lo aprobado sube a una base local además del Excel. Estado, diferencias con el esquema y pendientes:
+`docs/POSTGRESQL.md`.
+
 ## Cuidados
 
 - El repositorio es **público**. No subir Excel, modelos, datos de entrenamiento ni la dirección del feed.

@@ -13,6 +13,8 @@ from incidentes_rss.infraestructura.exportador_excel import ExportadorExcel
 from incidentes_rss.infraestructura.geografia import CatalogoReferencias
 from incidentes_rss.infraestructura.repositorio_sqlite import EjecucionActiva
 from ... import conglomerado
+from postgres.subir import subir_sin_fallar
+
 from ...compartido import (
     ESTADOS, POR_ACLARAR, TAMANO, configuracion, es_htmx, eventos_bandeja, formulario, paginacion, render, revisor, texto,
 )
@@ -64,6 +66,7 @@ def ejecutar_llenado(request: Request, datos: Annotated[FormData, Depends(formul
         with abrir_repositorio(request, escritura=True) as repositorio:
             llenar_ahora(repositorio, ExportadorExcel(config.excel, config.hoja, config.tabla), config.excel,
                          config.base.parent / "respaldos_excel", texto(datos, "huella"), nombre)
+        subir_sin_fallar()
     except ValueError as error:
         return pagina_llenado(request, error=str(error), status=422)
     except (EjecucionActiva, OSError):
