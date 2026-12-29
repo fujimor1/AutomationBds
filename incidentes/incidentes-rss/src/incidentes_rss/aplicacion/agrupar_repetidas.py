@@ -71,6 +71,8 @@ class AgruparRepetidas:
         principal, resto = incidentes[0], incidentes[1:]
         for otro in resto:
             if not otro["cerrado"]:
+                if not principal["cerrado"]:
+                    self._heredar_fecha(principal["id"], otro["id"])
                 self.repositorio.fusionar(otro["id"], principal["id"], self.explicacion.get(id(otro), ""))
                 cuenta["incidentes_fusionados"] += 1
         for noticia in noticias:
@@ -85,6 +87,13 @@ class AgruparRepetidas:
             if escritas and "fecha_asumida" in actual.detalles and min(escritas) <= actual.fecha:
                 self.repositorio.fijar_fecha(principal["id"], min(escritas))
             AlimentarIncidente(self.repositorio, self.catalogo, self.geocodificador).ejecutar(principal["id"])
+
+    def _heredar_fecha(self, principal: str, otro: str):
+        """Una fecha escrita en la noticia vale más que la tomada del día en que se publicó (un velorio, un entierro)."""
+        queda, _, _ = self.repositorio.incidente_y_precision(principal)
+        sale, _, _ = self.repositorio.incidente_y_precision(otro)
+        if "fecha_asumida" in queda.detalles and "fecha_asumida" not in sale.detalles and sale.fecha <= queda.fecha:
+            self.repositorio.fijar_fecha(principal, sale.fecha)
 
     def _completar(self, incidente_id: str, candidatos: list[dict]):
         """El incidente toma el punto más concreto que aporte alguna de sus noticias."""

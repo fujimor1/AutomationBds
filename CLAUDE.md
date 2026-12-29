@@ -39,6 +39,10 @@ llega en `datos_para_trabajo.zip`, que se extrae en la raíz de este repositorio
 Lo aprobado sube a una base local además del Excel. Estado, diferencias con el esquema y pendientes:
 `docs/POSTGRESQL.md`.
 
+## Siguiente paso
+
+Precisión y repetidas: plan y casos vistos en `docs/MEJORAS.md`.
+
 ## Cuidados
 
 - El repositorio es **público**. No subir Excel, modelos, datos de entrenamiento ni la dirección del feed.

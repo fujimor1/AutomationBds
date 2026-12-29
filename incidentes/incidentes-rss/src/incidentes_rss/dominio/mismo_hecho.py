@@ -21,6 +21,8 @@ VEHICULOS = {
 ATROPELLO = r"\b(atropell\w+|arrollad\w+)"
 SALIDA = r"\b(despist\w+|volcadura|volco|volcado|vuelca|abismo|cuneto)"
 CHOQUE = r"\b(choque|choco|chocar|colision\w*|impact\w+)\b"
+# "pasaje San Diego", "av. Pardo": la calle con su nombre dice más que una palabra suelta.
+CALLE = r"\b(?:pasaje|psje|jiron|jr|avenida|av|calle)\b\.? +((?:(?:san|santa) +)?[a-zñ]{4,})"
 # Etiquetas compuestas como #AlertaVial son el pie fijo de un medio, no datos del hecho.
 PIE = r"#[A-ZÁÉÍÓÚÑ]?[a-záéíóúñ]+(?:[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñ]*)+"
 COMUNES = set("""ancash peru accidente transito vehiculo bus camion auto moto motocicleta camioneta
@@ -66,6 +68,7 @@ class Rasgos:
     atropello: bool
     salida: bool
     choque: bool
+    calles: frozenset[str] = frozenset()
 
 
 def rasgos(texto: str, fecha: date) -> Rasgos:
@@ -86,6 +89,7 @@ def rasgos(texto: str, fecha: date) -> Rasgos:
         placas, frozenset(empresas(claro)), frozenset(personas(claro)),
         bool(re.search(ATROPELLO, base)), bool(re.search(SALIDA, base)),
         bool(re.search(CHOQUE, base)),
+        frozenset(re.findall(CALLE, base)),
     )
 
 
@@ -128,6 +132,8 @@ def razon(a: Rasgos, b: Rasgos, pesos: dict[str, float]) -> str:
              + [p for p in b.personas if nombra(p, a.texto)])
     if gente:
         return f"nombran a la misma persona «{min(gente)}» ({texto})"
+    if (calles := a.calles & b.calles) and suceso and vehiculo and cos >= 0.15:
+        return f"mismo suceso y vehículo en la misma calle «{min(calles)}» ({texto})"
     if cos >= 0.40:
         return f"texto muy parecido {cos:.0%}"
     if suceso and vehiculo and ((cos >= 0.30 and comunes) or len(comunes) >= 3):
